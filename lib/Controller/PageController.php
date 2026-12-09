@@ -7,6 +7,7 @@ namespace OCA\DeckFlows\Controller;
 use OCA\DeckFlows\AppInfo\Application;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IGroupManager;
 use OCP\IRequest;
@@ -26,7 +27,10 @@ class PageController extends Controller {
 		Util::addStyle(Application::APP_ID, 'main');
 	}
 
+	// NoCSRFRequired: the page is opened by plain top-navigation clicks that
+	// cannot carry a requesttoken header. API routes keep the CSRF check.
 	#[NoAdminRequired]
+	#[NoCSRFRequired]
 	public function index(): TemplateResponse {
 		$user = $this->userSession->getUser();
 		$isAdmin = $user !== null && $this->groupManager->isAdmin($user->getUID());
