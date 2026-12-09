@@ -32,13 +32,13 @@ Example: "When a card on board X is marked DONE, move it to the 'Completed' boar
 ]]></description>
 	<version>1.0.0</version>
 	<licence>agpl</licence>
-	<author mail="headersalreadysent@users.noreply.github.com" homepage="https://github.com/headersalreadysent/nextcloud-deck-actions">headersalreadysent</author>
+	<author mail="headersalreadysent@users.noreply.github.com" homepage="https://github.com/headersalreadysent/nextcloud-deck-flows">headersalreadysent</author>
 	<namespace>DeckFlows</namespace>
 	<category>workflow</category>
 	<category>tools</category>
-	<website>https://github.com/headersalreadysent/nextcloud-deck-actions</website>
-	<bugs>https://github.com/headersalreadysent/nextcloud-deck-actions/issues</bugs>
-	<repository type="git">https://github.com/headersalreadysent/nextcloud-deck-actions.git</repository>
+	<website>https://github.com/headersalreadysent/nextcloud-deck-flows</website>
+	<bugs>https://github.com/headersalreadysent/nextcloud-deck-flows/issues</bugs>
+	<repository type="git">https://github.com/headersalreadysent/nextcloud-deck-flows.git</repository>
 	<dependencies>
 		<php min-version="8.2"/>
 		<nextcloud min-version="31" max-version="34"/>
