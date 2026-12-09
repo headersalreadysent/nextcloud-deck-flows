@@ -1,5 +1,19 @@
 /* Deck Flows UI */
 
+/*
+ * The app root must fill the Nextcloud content area: since NC ~29
+ * #content is a flex container and an unstyled child collapses to
+ * the top-left corner.
+ */
+#deckflows-app {
+	position: relative;
+	flex: 1 1 auto;
+	width: 100%;
+	height: 100%;
+	overflow-y: auto;
+	box-sizing: border-box;
+}
+
 .df-loading {
 	padding: 40px;
 	text-align: center;
@@ -80,6 +94,14 @@
 
 /* Dialog */
 .df-dialog {
+	/* Explicit viewport centering: Nextcloud's server CSS styles the
+	   plain <dialog> element with absolute positioning, which would
+	   anchor the modal to the (possibly offset) app container. */
+	position: fixed;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	margin: 0;
 	border: none;
 	border-radius: var(--border-radius-large);
 	padding: 24px 28px;
