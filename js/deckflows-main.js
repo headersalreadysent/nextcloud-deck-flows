@@ -786,23 +786,28 @@
 		dlg.showModal();
 		try {
 			const runs = await api.runs(rule.id);
-			const closeBtn = '<div class="df-dialog-buttons"><button type="button" class="button primary" onclick="this.closest(\'dialog\').close()">' + esc(t('Close')) + '</button></div>';
+			// Nextcloud's CSP blocks inline onclick attributes; use an id + listener instead
+			const closeBtn = '<div class="df-dialog-buttons"><button type="button" class="button primary" id="df-runs-close">' + esc(t('Close')) + '</button></div>';
 			if (!runs || !runs.length) {
 				dlg.innerHTML = '<h2>' + esc(title) + '</h2><p class="df-hint">' + esc(t('This rule has not run yet.')) + '</p>' + closeBtn;
-				return;
+			} else {
+				let html = '<h2>' + esc(title) + '</h2><table class="df-table"><thead><tr>'
+					+ '<th>' + esc(t('Time')) + '</th><th>' + esc(t('Status')) + '</th><th>' + esc(t('Card')) + '</th><th>' + esc(t('Actor')) + '</th><th>' + esc(t('Result')) + '</th></tr></thead><tbody>';
+				runs.forEach((run) => {
+					const dt = new Date(run.createdAt * 1000);
+					html += '<tr><td>' + dt.toLocaleString() + '</td>'
+						+ '<td><span class="df-badge df-badge-' + esc(run.status) + '">' + esc(statusLabel(run.status)) + '</span></td>'
+						+ '<td>#' + run.cardId + '</td>'
+						+ '<td>' + esc(run.actor || '-') + '</td>'
+						+ '<td>' + esc(run.message) + '</td></tr>';
+				});
+				html += '</tbody></table>' + closeBtn;
+				dlg.innerHTML = html;
 			}
-			let html = '<h2>' + esc(title) + '</h2><table class="df-table"><thead><tr>'
-				+ '<th>' + esc(t('Time')) + '</th><th>' + esc(t('Status')) + '</th><th>' + esc(t('Card')) + '</th><th>' + esc(t('Actor')) + '</th><th>' + esc(t('Result')) + '</th></tr></thead><tbody>';
-			runs.forEach((run) => {
-				const dt = new Date(run.createdAt * 1000);
-				html += '<tr><td>' + dt.toLocaleString() + '</td>'
-					+ '<td><span class="df-badge df-badge-' + esc(run.status) + '">' + esc(statusLabel(run.status)) + '</span></td>'
-					+ '<td>#' + run.cardId + '</td>'
-					+ '<td>' + esc(run.actor || '-') + '</td>'
-					+ '<td>' + esc(run.message) + '</td></tr>';
-			});
-			html += '</tbody></table>' + closeBtn;
-			dlg.innerHTML = html;
+			const closeBtnEl = document.getElementById('df-runs-close');
+			if (closeBtnEl) {
+				closeBtnEl.addEventListener('click', () => dlg.close());
+			}
 		} catch (e) {
 			errToast(e);
 			dlg.close();
