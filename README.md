@@ -114,7 +114,9 @@ occ deckflows:run <ruleId> <cardId>
 
 ## Geliştirici notları
 
-- PHP 8.2+, Nextcloud 31+ (info.xml max 34), Deck bağımlılığı bildirilir
+- PHP 8.2+, Nextcloud 31+ (info.xml max 34); Deck uygulaması gerekir
+  (info.xml şemasında app-bazlı bağımlılık olmadığı için olay dinleyicileri
+  `class_exists` ile korunur)
 - Olaylar: `OCA\Deck\Event\CardUpdatedEvent` (done/moved/archiv geçişleri
   `getCardBefore()` ile kıyaslanır) ve `CardCreatedEvent`
 - Veri: `deck_flows_rules` ve `deck_flows_runs` tabloları (migration ile oluşur)
