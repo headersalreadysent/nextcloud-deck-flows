@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace OCA\DeckFlows\Listener;
 
+use OCA\Deck\Db\Card;
+use OCA\Deck\Db\CardMapper;
 use OCA\Deck\Db\StackMapper;
 use OCA\Deck\Event\CardCreatedEvent;
 use OCA\Deck\Event\CardUpdatedEvent;
@@ -29,6 +31,7 @@ class CardEventListener implements IEventListener {
 		private RuleMapper $ruleMapper,
 		private RuleMatcher $matcher,
 		private RuleExecutor $executor,
+		private CardMapper $cardMapper,
 		private StackMapper $stackMapper,
 		private IUserSession $userSession,
 		private LoggerInterface $logger,
@@ -62,6 +65,7 @@ class CardEventListener implements IEventListener {
 			$before = $event instanceof CardUpdatedEvent ? $event->getCardBefore() : null;
 			$actor = $this->userSession->getUser()?->getUID() ?? '';
 
+			$executed = false;
 			foreach ($rules as $rule) {
 				// Global rules (board_id=0) run on every board; board rules only on their own board
 				if ((int)$rule->getBoardId() !== 0 && (int)$rule->getBoardId() !== $boardId) {
@@ -74,11 +78,37 @@ class CardEventListener implements IEventListener {
 					continue;
 				}
 				$this->executor->execute($rule, (int)$card->getId(), $boardId, $actor);
+				$executed = true;
+			}
+
+			if ($executed) {
+				$this->syncCardState($card);
 			}
 		} catch (\Throwable $e) {
 			// Never break the Deck flow
 			$this->logger->error('Deck Flows: error while handling card event: ' . $e->getMessage(), ['exception' => $e]);
 		}
+	}
+
+	/**
+	 * Reflects the post-rule database state in the event's card entity.
+	 *
+	 * Deck serializes this very object into the API response of the request
+	 * that triggered the event (e.g. "mark done"). Without this sync, the
+	 * response would still describe the card's pre-rule stack and the
+	 * initiating user's Deck view would keep showing the card at its old
+	 * place until Deck's periodic change polling catches up.
+	 */
+	private function syncCardState(Card $card): void {
+		try {
+			$fresh = $this->cardMapper->find((int)$card->getId());
+		} catch (\Throwable $e) {
+			return;
+		}
+		$card->setStackId((int)$fresh->getStackId());
+		$card->setOrder((int)$fresh->getOrder());
+		$card->setDone($fresh->getDone());
+		$card->setArchived((bool)$fresh->getArchived());
 	}
 
 	/**
