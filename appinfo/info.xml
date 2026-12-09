@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	  xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+	<id>deckflows</id>
+	<name>Deck Flows</name>
+	<summary>Deck tahtaları için otomatik iş akışları (kurallar)</summary>
+	<description><![CDATA[Deck kartları için "şu olduğunda bunu yap" kuralları tanımlayın.
+
+Örnek: "X board'undaki bir kart TAMAMLANDI olarak işaretlendiğinde, kartı 'Tamamlanan' board'una taşı."
+
+- Tetikleyiciler: kart tamamlandı / tamamlanma kaldırıldı / oluşturuldu / taşındı / arşivlendi / arşivden çıkarıldı / güncellendi
+- Koşullar: kaynak board, liste ve etiket filtreleri, başlıkta geçen metin
+- Eylemler: kartı başka listeye/boarda taşı, tamamlandı yap, tamamlanma işaretini kaldır,
+  etiket ekle/kaldır, kullanıcı ata/kaldır, bildirim gönder
+- Kuralları board sahipleri (yönetim izni olanlar) tanımlar; yöneticiler tüm boardlar için global kural tanımlayabilir.
+- Eylemler, kuralı tanımlayan kişinin kimliğiyle arka planda çalıştırılır ve çalışma geçmişi arayüzde görüntülenebilir.
+]]></description>
+	<version>1.0.0</version>
+	<licence>agpl</licence>
+	<author>Deck Flows</author>
+	<namespace>DeckFlows</namespace>
+	<category>workflow</category>
+	<category>tools</category>
+	<dependencies>
+		<nextcloud min-version="31" max-version="34"/>
+		<php min-version="8.2"/>
+		<deck min-version="1.8"/>
+	</dependencies>
+	<navigations>
+		<navigation>
+			<name>Deck Flows</name>
+			<route>deckflows.page.index</route>
+			<icon>app.svg</icon>
+			<order>23</order>
+		</navigation>
+	</navigations>
+</info>

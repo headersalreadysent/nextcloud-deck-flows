@@ -1,0 +1,300 @@
+/* Deck Flows arayüzü */
+
+.df-loading {
+	padding: 40px;
+	text-align: center;
+	color: var(--color-text-maxcontrast);
+}
+
+.df-header {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	padding: 8px 15px 0;
+	gap: 16px;
+}
+
+.df-header h1 {
+	font-size: 26px;
+	font-weight: bold;
+	margin: 0 0 4px;
+}
+
+.df-sub {
+	color: var(--color-text-maxcontrast);
+	font-size: 13px;
+	margin: 0;
+}
+
+.df-empty {
+	text-align: center;
+	padding: 60px 20px;
+	color: var(--color-text-maxcontrast);
+}
+
+.df-hint {
+	color: var(--color-text-maxcontrast);
+	font-size: 12px;
+}
+
+.df-table {
+	width: calc(100% - 30px);
+	margin: 15px;
+	border-collapse: collapse;
+	background: var(--color-main-background);
+}
+
+.df-table th,
+.df-table td {
+	text-align: left;
+	padding: 10px 12px;
+	border-bottom: 1px solid var(--color-border);
+	vertical-align: top;
+}
+
+.df-table th {
+	color: var(--color-text-maxcontrast);
+	font-weight: normal;
+	font-size: 12px;
+	white-space: nowrap;
+}
+
+.df-title-cell {
+	font-weight: bold;
+}
+
+.df-actions-list {
+	margin: 0;
+	padding-left: 18px;
+	font-size: 13px;
+}
+
+.df-row-actions {
+	white-space: nowrap;
+	text-align: right;
+}
+
+.button.danger {
+	color: var(--color-error-text);
+}
+
+/* Dialog */
+.df-dialog {
+	border: none;
+	border-radius: var(--border-radius-large);
+	padding: 24px 28px;
+	min-width: 640px;
+	max-width: 80vw;
+	max-height: 85vh;
+	overflow-y: auto;
+	box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+}
+
+.df-dialog::backdrop {
+	background: rgba(0, 0, 0, 0.45);
+}
+
+.df-dialog h2 {
+	margin: 0 0 14px;
+}
+
+.df-section {
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius);
+	padding: 10px 14px;
+	margin: 12px 0;
+}
+
+.df-section h3 {
+	margin: 4px 0 10px;
+	font-size: 12px;
+	letter-spacing: 1px;
+	color: var(--color-text-maxcontrast);
+}
+
+.df-field {
+	display: block;
+	margin: 10px 0;
+}
+
+.df-field > span {
+	display: block;
+	font-size: 12px;
+	color: var(--color-text-maxcontrast);
+	margin-bottom: 4px;
+}
+
+.df-field input[type=text],
+.df-field input[type=search],
+.df-field select {
+	width: 100%;
+	max-width: 100%;
+}
+
+.df-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.df-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	border: 1px solid var(--color-border);
+	border-radius: 14px;
+	padding: 3px 10px;
+	font-size: 13px;
+	cursor: pointer;
+	background: var(--color-main-background);
+}
+
+.df-chip input {
+	margin: 0;
+}
+
+/* Eylem satırları */
+.df-action-row {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	margin-bottom: 8px;
+	flex-wrap: wrap;
+}
+
+.df-action-row > select {
+	min-width: 260px;
+}
+
+.df-action-params {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	flex-wrap: wrap;
+	flex: 1;
+}
+
+/* Kullanıcı seçici */
+.df-userpicker {
+	min-width: 260px;
+	max-width: 100%;
+}
+
+.df-selected {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin-bottom: 4px;
+}
+
+.df-userchip {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	background: var(--color-background-dark);
+	border-radius: 12px;
+	padding: 2px 8px;
+	font-size: 12px;
+}
+
+.df-chip-x {
+	border: none;
+	background: none;
+	cursor: pointer;
+	font-size: 14px;
+	padding: 0 2px;
+	color: var(--color-text-maxcontrast);
+}
+
+.df-user-results {
+	position: relative;
+	max-height: 160px;
+	overflow-y: auto;
+}
+
+.df-user-option {
+	display: block;
+	width: 100%;
+	text-align: left;
+	border: none;
+	background: var(--color-main-background);
+	padding: 4px 8px;
+	cursor: pointer;
+	border-radius: var(--border-radius);
+}
+
+.df-user-option:hover {
+	background: var(--color-background-hover);
+}
+
+.df-user-option span {
+	color: var(--color-text-maxcontrast);
+	font-size: 11px;
+}
+
+.df-dialog-buttons {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	margin-top: 18px;
+}
+
+/* Durum rozetleri */
+.df-badge {
+	display: inline-block;
+	border-radius: 10px;
+	padding: 2px 10px;
+	font-size: 12px;
+}
+
+.df-badge-ok {
+	background: var(--color-success-background, #e4f5e9);
+	color: var(--color-success-text, #2b7a3d);
+}
+
+.df-badge-error {
+	background: var(--color-error-background, #fdeceb);
+	color: var(--color-error-text, #c0392b);
+}
+
+.df-badge-skipped {
+	background: var(--color-warning-background, #fff8e0);
+	color: var(--color-warning-text, #8a6d1a);
+}
+
+/* Toast */
+#df-toast,
+.df-toast {
+	position: fixed;
+	bottom: 24px;
+	left: 50%;
+	transform: translateX(-50%) translateY(80px);
+	padding: 10px 22px;
+	border-radius: 20px;
+	font-size: 14px;
+	opacity: 0;
+	transition: all 0.25s ease;
+	z-index: 10000;
+	pointer-events: none;
+}
+
+.df-toast-visible {
+	opacity: 1;
+	transform: translateX(-50%) translateY(0);
+}
+
+.df-toast-ok {
+	background: var(--color-success-bg, #2b7a3d);
+	color: #fff;
+}
+
+.df-toast-error {
+	background: var(--color-error-bg, #c0392b);
+	color: #fff;
+}
+
+@media (max-width: 768px) {
+	.df-dialog {
+		min-width: 90vw;
+	}
+}
