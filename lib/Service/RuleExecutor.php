@@ -12,14 +12,15 @@ use OCA\Deck\Service\PermissionService;
 use OCA\DeckFlows\Db\Rule;
 use OCA\DeckFlows\Db\RuleRunMapper;
 use OCA\DeckFlows\Listener\CardEventListener;
+use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUserManager;
 use OCP\Notification\IManager as INotificationManager;
 use Psr\Log\LoggerInterface;
 
 /**
- * Kural eylemlerini, kuralı tanımlayan kişinin kimliğiyle (Deck izin servisi üzerinden)
- * kart üzerinde uygular.
+ * Applies the actions of a rule on a card, running them under the identity of
+ * the user who created the rule (via Deck's permission service).
  */
 class RuleExecutor {
 	public function __construct(
@@ -33,6 +34,7 @@ class RuleExecutor {
 		private INotificationManager $notificationManager,
 		private IURLGenerator $urlGenerator,
 		private LoggerInterface $logger,
+		private IL10N $l,
 	) {
 	}
 
@@ -47,14 +49,14 @@ class RuleExecutor {
 		try {
 			$card = $this->cardMapper->find($cardId);
 			if ((int)$card->getDeletedAt() > 0) {
-				$this->runMapper->log((int)$rule->getId(), $cardId, $actor, 'skipped', 'Kart çöp kutusunda, kural atlandı');
+				$this->runMapper->log((int)$rule->getId(), $cardId, $actor, 'skipped', $this->l->t('Card is in the trash, rule skipped'));
 				return;
 			}
 
-			// Eylemleri kuralı tanımlayan kişinin izinleriyle çalıştır
+			// Run the actions with the permissions of the user who created the rule
 			$ownerId = (string)$rule->getCreator();
 			if (!$this->userManager->userExists($ownerId)) {
-				$this->runMapper->log((int)$rule->getId(), $cardId, $actor, 'skipped', 'Kural sahibi bulunamadı: ' . $ownerId);
+				$this->runMapper->log((int)$rule->getId(), $cardId, $actor, 'skipped', $this->l->t('Rule creator not found: %user', ['user' => $ownerId]));
 				return;
 			}
 			$this->permissionService->setUserId($ownerId);
@@ -76,19 +78,19 @@ class RuleExecutor {
 			$status = $errors === [] ? 'ok' : 'error';
 			$message = trim(implode(' | ', array_merge($notes, $errors)));
 			if ($message === '') {
-				$message = $errors === [] ? 'Eylemler uygulandı' : 'Bilinmeyen hata';
+				$message = $errors === [] ? $this->l->t('Actions applied') : $this->l->t('Unknown error');
 			}
 			$this->runMapper->log((int)$rule->getId(), $cardId, $actor, $status, $message);
 		} catch (\Throwable $e) {
-			$this->logger->error('Deck Flows: kural "' . $rule->getTitle() . '" çalıştırılamadı: ' . $e->getMessage(), ['exception' => $e]);
+			$this->logger->error('Deck Flows: failed to run rule "' . $rule->getTitle() . '": ' . $e->getMessage(), ['exception' => $e]);
 			$this->runMapper->log((int)$rule->getId(), $cardId, $actor, 'error', $e->getMessage());
 		} finally {
-			// İzin bağlamını geri yükle
+			// Restore the permission context
 			if ($originalUserId !== null && $originalUserId !== '') {
 				try {
 					$this->permissionService->setUserId($originalUserId);
 				} catch (\Throwable $e) {
-					// yut
+					// ignore
 				}
 			}
 			CardEventListener::$executing = false;
@@ -105,65 +107,65 @@ class RuleExecutor {
 			case 'move_to_stack': {
 				$stackId = (int)($action['stackId'] ?? 0);
 				if ($stackId <= 0) {
-					throw new \RuntimeException('hedef liste seçilmedi');
+					throw new \RuntimeException($this->l->t('destination stack not selected'));
 				}
 				$card = $this->cardMapper->find($cardId);
 				if ((int)$card->getStackId() === $stackId) {
-					return 'atlandı (kart zaten hedef listede)';
+					return $this->l->t('skipped (card is already in the destination stack)');
 				}
 				$stack = $this->stackMapper->find($stackId);
 				$this->cardService->reorder($cardId, $stackId, (int)$card->getOrder());
-				return 'kart "' . $stack->getTitle() . '" listesine taşındı';
+				return $this->l->t('card moved to stack "%stack"', ['stack' => (string)$stack->getTitle()]);
 			}
 
 			case 'mark_done':
 				$this->cardService->done($cardId);
-				return 'tamamlandı olarak işaretlendi';
+				return $this->l->t('marked as done');
 
 			case 'mark_undone':
 				$this->cardService->undone($cardId);
-				return 'tamamlanma işareti kaldırıldı';
+				return $this->l->t('done marker removed');
 
 			case 'add_label': {
 				$labelId = (int)($action['labelId'] ?? 0);
 				if ($labelId <= 0) {
-					throw new \RuntimeException('etiket seçilmedi');
+					throw new \RuntimeException($this->l->t('label not selected'));
 				}
 				$this->cardService->assignLabel($cardId, $labelId);
-				return 'etiket eklendi';
+				return $this->l->t('label added');
 			}
 
 			case 'remove_label': {
 				$labelId = (int)($action['labelId'] ?? 0);
 				if ($labelId <= 0) {
-					throw new \RuntimeException('etiket seçilmedi');
+					throw new \RuntimeException($this->l->t('label not selected'));
 				}
 				$this->cardService->removeLabel($cardId, $labelId);
-				return 'etiket kaldırıldı';
+				return $this->l->t('label removed');
 			}
 
 			case 'assign_user': {
 				$userId = (string)($action['userId'] ?? '');
 				if ($userId === '') {
-					throw new \RuntimeException('kullanıcı seçilmedi');
+					throw new \RuntimeException($this->l->t('user not selected'));
 				}
 				$this->assignmentService->assignUser($cardId, $userId);
-				return $userId + ' kullanıcısı atandı';
+				return $this->l->t('assigned to %user', ['user' => $userId]);
 			}
 
 			case 'unassign_user': {
 				$userId = (string)($action['userId'] ?? '');
 				if ($userId === '') {
-					throw new \RuntimeException('kullanıcı seçilmedi');
+					throw new \RuntimeException($this->l->t('user not selected'));
 				}
 				$this->assignmentService->unassignUser($cardId, $userId);
-				return $userId + ' kullanıcısının ataması kaldırıldı';
+				return $this->l->t('unassigned %user', ['user' => $userId]);
 			}
 
 			case 'notify': {
 				$users = array_values(array_filter((array)($action['users'] ?? []), static fn ($u) => is_string($u) && $u !== ''));
 				if ($users === []) {
-					throw new \RuntimeException('bildirim alıcısı yok');
+					throw new \RuntimeException($this->l->t('no notification recipients'));
 				}
 				$card = $this->cardMapper->find($cardId);
 				$boardId = $this->stackMapper->findBoardId((int)$card->getStackId()) ?? $cardBoardId;
@@ -186,14 +188,14 @@ class RuleExecutor {
 						$this->notificationManager->notify($notification);
 						$sent++;
 					} catch (\Throwable $e) {
-						// Kullanıcı bildirimleri devre dışı bırakmış olabilir
+						// The user may have disabled notifications
 					}
 				}
-				return $sent . ' kullanıcıya bildirim gönderildi';
+				return $this->l->t('notification sent to %count user(s)', ['count' => $sent]);
 			}
 
 			default:
-				throw new \RuntimeException('bilinmeyen eylem türü: ' . $type);
+				throw new \RuntimeException($this->l->t('unknown action type: %type', ['type' => $type]));
 		}
 	}
 

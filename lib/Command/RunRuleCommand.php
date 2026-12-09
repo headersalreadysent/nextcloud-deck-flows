@@ -16,7 +16,7 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
- * Bir kuralı bir kart üzerinde elle çalıştırır (test/hata ayıklama):
+ * Manually runs a rule against a card (testing/debugging):
  *   occ deckflows:run <ruleId> <cardId>
  */
 class RunRuleCommand extends Command {
@@ -34,9 +34,9 @@ class RunRuleCommand extends Command {
 	#[\Override]
 	protected function configure(): void {
 		$this->setName('deckflows:run')
-			->setDescription('Manuel olarak bir Deck Flows kuralını bir kart üzerinde çalıştırır (test amaçlı)')
-			->addArgument('ruleId', InputArgument::REQUIRED, 'Kural kimliği')
-			->addArgument('cardId', InputArgument::REQUIRED, 'Deck kart kimliği');
+			->setDescription('Manually run a Deck Flows rule against a card (for testing)')
+			->addArgument('ruleId', InputArgument::REQUIRED, 'Rule id')
+			->addArgument('cardId', InputArgument::REQUIRED, 'Deck card id');
 	}
 
 	#[\Override]
@@ -48,13 +48,13 @@ class RunRuleCommand extends Command {
 			$rule = $this->ruleMapper->find($ruleId);
 			$card = $this->cardMapper->find($cardId);
 		} catch (\Throwable $e) {
-			$output->writeln('<error>Kural veya kart bulunamadı: ' . $e->getMessage() . '</error>');
+			$output->writeln('<error>Rule or card not found: ' . $e->getMessage() . '</error>');
 			return 1;
 		}
 
 		$boardId = $this->stackMapper->findBoardId((int)$card->getStackId());
 		$output->writeln(sprintf(
-			'Kural: %s (%s) | Kart: %s (board %s)',
+			'Rule: %s (%s) | Card: %s (board %s)',
 			$rule->getTitle(),
 			$rule->getTriggerType(),
 			$card->getTitle(),
@@ -62,7 +62,7 @@ class RunRuleCommand extends Command {
 		));
 
 		if (!$this->matcher->matches($rule, $card, null)) {
-			$output->writeln('<comment>Kural koşulları kartla eşleşmiyor; yine de çalıştırılıyor.</comment>');
+			$output->writeln('<comment>Rule conditions do not match the card; running anyway.</comment>');
 		}
 
 		$this->executor->execute($rule, $cardId, (int)($boardId ?? 0), 'cli');

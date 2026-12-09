@@ -102,6 +102,16 @@ occ deckflows:run <ruleId> <cardId>
   önlemek için tekrar kural değerlendirmesine sokulmaz (kademeli zincirleme
   beklemeyin).
 
+## Dil desteği (Languages)
+
+- Arayüzün kaynak dili **İngilizce**'dir; Nextcloud dili Türkçe olan kullanıcılar
+  için çeviriler `l10n/tr.json` içinde gelir (PHP tarafı `IL10N`, JS tarafı
+  sayfaya enjekte edilen çeviri haritasını kullanır).
+- Yeni dil eklemek için `l10n/tr.json` dosyasını `l10n/<dil>.json` olarak
+  kopyalayıp değerleri çevirmeniz yeterli — kod değişikliği gerekmez.
+- The UI source language is English; add other languages by copying
+  `l10n/tr.json` to `l10n/<lang>.json` and translating the values.
+
 ## Geliştirici notları
 
 - PHP 8.2+, Nextcloud 31+ (info.xml max 34), Deck bağımlılığı bildirilir
@@ -110,3 +120,5 @@ occ deckflows:run <ruleId> <cardId>
 - Veri: `deck_flows_rules` ve `deck_flows_runs` tabloları (migration ile oluşur)
 - Arayüz build gerektirmez: `js/deckflows-main.js` (vanilla JS),
   `templates/main.php`
+- Çevrilecek tüm kullanıcıya dönük metinler PHP'de `$this->l->t(...)`,
+  JS'de `t('...')` üzerinden geçer; çeviri anahtarı İngilizce metnin kendisidir

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace OCA\DeckFlows;
 
 /**
- * Desteklenen tetikleyici ve eylem türleri.
+ * Supported trigger and action types.
  */
 final class RuleDefinition {
-	// Tetikleyiciler (Deck CardUpdatedEvent/CardCreatedEvent üzerinden)
+	// Triggers (via Deck's CardUpdatedEvent/CardCreatedEvent)
 	public const TRIGGER_CARD_DONE = 'card_done';
 	public const TRIGGER_CARD_UNDONE = 'card_undone';
 	public const TRIGGER_CARD_CREATED = 'card_created';
@@ -30,7 +30,7 @@ final class RuleDefinition {
 		];
 	}
 
-	// Eylemler
+	// Actions
 	public const ACTION_MOVE_TO_STACK = 'move_to_stack';
 	public const ACTION_MARK_DONE = 'mark_done';
 	public const ACTION_MARK_UNDONE = 'mark_undone';
@@ -55,15 +55,15 @@ final class RuleDefinition {
 	}
 
 	/**
-	 * Bir tetikleyicinin koşulları (triggerConfig) içinde hangi anahtarların geçerli olduğunu döner.
+	 * Returns which keys are valid inside a trigger's conditions (triggerConfig).
 	 *
-	 * @return array<string, string> alan => tip
+	 * @return array<string, string> field => type
 	 */
 	public static function triggerConditionFields(): array {
 		return [
-			// eşleşme koşulları (opsiyonel)
-			'labelIds' => 'array',   // kartın sahip olması istenen etiketler (AND)
-			'stackIds' => 'array',   // kartın bulunması istenen kaynak listeler
+			// match conditions (optional)
+			'labelIds' => 'array',   // labels the card is required to have (AND)
+			'stackIds' => 'array',   // source stacks the card is required to be in
 			'titleContains' => 'string',
 			'assignedTo' => 'string',
 		];

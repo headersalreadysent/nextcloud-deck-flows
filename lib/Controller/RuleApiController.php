@@ -13,6 +13,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IGroupManager;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -23,6 +24,7 @@ class RuleApiController extends Controller {
 		private RuleRunMapper $runMapper,
 		private IUserSession $userSession,
 		private IGroupManager $groupManager,
+		private IL10N $l,
 	) {
 		parent::__construct(Application::APP_ID, $request);
 	}
@@ -80,7 +82,7 @@ class RuleApiController extends Controller {
 			[$uid, $isAdmin] = $this->currentUser();
 			$ruleId = (int)$this->request->getParam('ruleId', 0);
 			$limit = min(200, max(1, (int)$this->request->getParam('limit', 50)));
-			// Erişim kontrolü: kural sahibine veya yönetime açık
+			// Access check: only the rule owner or an admin may read the log
 			$this->ruleService->getForUser($ruleId, $uid, $isAdmin);
 			$runs = $this->runMapper->findRecent($ruleId, $limit);
 			return new DataResponse(array_map(
@@ -99,7 +101,7 @@ class RuleApiController extends Controller {
 	private function currentUser(): array {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			throw new RuleException('Oturum açılmalı', 401);
+			throw new RuleException($this->l->t('You need to be logged in'), 401);
 		}
 		return [$user->getUID(), $this->groupManager->isAdmin($user->getUID())];
 	}

@@ -3,8 +3,23 @@
 	  xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
 	<id>deckflows</id>
 	<name>Deck Flows</name>
-	<summary>Deck tahtaları için otomatik iş akışları (kurallar)</summary>
-	<description><![CDATA[Deck kartları için "şu olduğunda bunu yap" kuralları tanımlayın.
+	<name lang="tr">Deck Flows</name>
+	<summary>Automated workflows (rules) for Nextcloud Deck boards</summary>
+	<summary lang="tr">Deck tahtaları için otomatik iş akışları (kurallar)</summary>
+	<description><![CDATA[Define "when this happens, do that" rules for your Deck cards.
+
+Example: "When a card on board X is marked DONE, move it to the 'Completed' board."
+
+- Triggers: card done / un-done / created / moved / archived / unarchived / updated
+- Conditions: source board, stack and label filters, title text matching
+- Actions: move card to another stack/board, mark done, remove done marker,
+  add/remove label, assign/unassign user, send notification
+- Rules are defined by board owners (users with manage permission); administrators
+  can define global rules covering all boards.
+- Actions run in the background under the identity of the user who created the rule,
+  and the run history can be reviewed in the UI.
+]]></description>
+	<description lang="tr"><![CDATA[Deck kartları için "şu olduğunda bunu yap" kuralları tanımlayın.
 
 Örnek: "X board'undaki bir kart TAMAMLANDI olarak işaretlendiğinde, kartı 'Tamamlanan' board'una taşı."
 

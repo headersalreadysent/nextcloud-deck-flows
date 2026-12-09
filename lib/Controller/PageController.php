@@ -11,6 +11,7 @@ use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
+use OCP\L10N\IFactory;
 use OCP\Util;
 
 class PageController extends Controller {
@@ -18,6 +19,7 @@ class PageController extends Controller {
 		IRequest $request,
 		private IUserSession $userSession,
 		private IGroupManager $groupManager,
+		private IFactory $l10nFactory,
 	) {
 		parent::__construct(Application::APP_ID, $request);
 		Util::addScript(Application::APP_ID, 'deckflows-main');
@@ -32,7 +34,29 @@ class PageController extends Controller {
 		$response = new TemplateResponse(Application::APP_ID, 'main', [
 			'userId' => $user?->getUID() ?? '',
 			'isAdmin' => $isAdmin,
+			// Translations for the vanilla JS UI (source language is English)
+			'translations' => $this->loadTranslations(),
 		]);
 		return $response;
+	}
+
+	/**
+	 * Read the app translations for the current user's language from the
+	 * bundled l10n/<lang>.json files. Returns an empty array for English
+	 * (the source language), so the UI falls back to the source strings.
+	 *
+	 * @return array<string, string>
+	 */
+	private function loadTranslations(): array {
+		$lang = basename($this->l10nFactory->findLanguage(Application::APP_ID));
+		$file = __DIR__ . '/../../l10n/' . $lang . '.json';
+		if ($lang === '' || $lang === 'en' || !is_file($file) || !is_readable($file)) {
+			return [];
+		}
+		$decoded = json_decode((string)file_get_contents($file), true);
+		if (!is_array($decoded)) {
+			return [];
+		}
+		return array_filter($decoded, 'is_string');
 	}
 }

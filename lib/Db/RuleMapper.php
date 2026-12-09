@@ -30,7 +30,7 @@ class RuleMapper extends QBMapper {
 	}
 
 	/**
-	 * Bir board için etkin kurallar (board'a özel + global) döner.
+	 * Returns the enabled rules for a board (board-specific + global).
 	 *
 	 * @return Rule[]
 	 */

@@ -7,7 +7,7 @@ namespace OCA\DeckFlows\Db;
 use OCP\AppFramework\Db\Entity;
 
 /**
- * Bir kural çalıştırmasının günlük kaydı.
+ * Log entry of a rule run.
  *
  * @method int getRuleId()
  * @method void setRuleId(int $ruleId)

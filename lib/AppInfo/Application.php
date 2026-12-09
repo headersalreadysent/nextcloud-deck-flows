@@ -23,7 +23,7 @@ class Application extends App implements IBootstrap {
 
 	#[\Override]
 	public function register(IRegistrationContext $context): void {
-		// Deck olmadan da uygulamanın çökmemesi için sınıf varlığını kontrol et
+		// Keep the app from crashing even when Deck is not installed
 		if (class_exists(CardUpdatedEvent::class)) {
 			$context->registerEventListener(CardUpdatedEvent::class, CardEventListener::class);
 		}

@@ -10,7 +10,7 @@ use OCP\IDBConnection;
 
 /** @template-extends QBMapper<RuleRun> */
 class RuleRunMapper extends QBMapper {
-	/** Her kural için saklanacak maksimum kayıt sayısı */
+	/** Maximum number of run records kept per rule */
 	private const MAX_RUNS_PER_RULE = 200;
 
 	public function __construct(IDBConnection $db) {
@@ -29,7 +29,7 @@ class RuleRunMapper extends QBMapper {
 			$this->insert($run);
 			$this->prune($ruleId);
 		} catch (\Throwable $e) {
-			// Logging asla akışı bozmamalı
+			// Logging must never break the flow
 		}
 	}
 
@@ -73,7 +73,7 @@ class RuleRunMapper extends QBMapper {
 					->executeStatement();
 			}
 		} catch (\Throwable $e) {
-			// prune kritik değil
+			// pruning is not critical
 		}
 	}
 }

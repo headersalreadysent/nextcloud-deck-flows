@@ -16,11 +16,12 @@ use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 
 /**
- * Deck kart olaylarını dinler, eşleşen kuralları çalıştırır.
+ * Listens to Deck card events and runs the matching rules.
  */
 class CardEventListener implements IEventListener {
 	/**
-	 * Yürütme sırasında Deck'in kendi tetiklediği iç olaylarda tekrar girmeyi önler.
+	 * Prevents re-entrancy on the internal events triggered by Deck itself
+	 * while our actions are executing.
 	 */
 	public static bool $executing = false;
 
@@ -37,7 +38,7 @@ class CardEventListener implements IEventListener {
 	#[\Override]
 	public function handle(Event $event): void {
 		if (self::$executing) {
-			// Kendi eylemlerimizin tetiklediği olayları yok say (döngü koruması)
+			// Ignore events triggered by our own actions (loop guard)
 			return;
 		}
 
@@ -53,7 +54,7 @@ class CardEventListener implements IEventListener {
 				return;
 			}
 
-			// Hızlı çık: bu board için etkin kural yoksa hiçbir şey yapma
+			// Fast exit: do nothing when no enabled rule exists for this board
 			$rules = $this->ruleMapper->findEnabledForBoard($boardId);
 			if ($rules === []) {
 				return;
@@ -63,7 +64,7 @@ class CardEventListener implements IEventListener {
 			$actor = $this->userSession->getUser()?->getUID() ?? '';
 
 			foreach ($rules as $rule) {
-				// Global kurallar (board_id=0) her boardda çalışır; board kuralları yalnızca kendi boardunda
+				// Global rules (board_id=0) run on every board; board rules only on their own board
 				if ((int)$rule->getBoardId() !== 0 && (int)$rule->getBoardId() !== $boardId) {
 					continue;
 				}
@@ -76,14 +77,14 @@ class CardEventListener implements IEventListener {
 				$this->executor->execute($rule, (int)$card->getId(), $boardId, $actor);
 			}
 		} catch (\Throwable $e) {
-			// Deck akışını asla bozma
-			$this->logger->error('Deck Flows: kart olayı işlenirken hata: ' . $e->getMessage(), ['exception' => $e]);
+			// Never break the Deck flow
+			$this->logger->error('Deck Flows: error while handling card event: ' . $e->getMessage(), ['exception' => $e]);
 		}
 	}
 
 	/**
-	 * Olaydan tetikleyici tür listesi çıkarır (bir olay birden fazla tetikleyici üretebilir,
-	 * ör. done işaretlenip aynı anda taşınması).
+	 * Derives the list of trigger types from an event (a single event can
+	 * produce multiple triggers, e.g. done and moved at the same time).
 	 *
 	 * @return list<string>
 	 */
@@ -100,7 +101,7 @@ class CardEventListener implements IEventListener {
 		$before = $event->getCardBefore();
 
 		if ($before === null) {
-			// Etiket/atama değişiklikleri gibi "before" içermeyen olaylar
+			// Events without a "before" state, e.g. label/assignment changes
 			return ['card_updated'];
 		}
 

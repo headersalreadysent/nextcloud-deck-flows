@@ -7,18 +7,18 @@ namespace OCA\DeckFlows\Db;
 use OCP\AppFramework\Db\Entity;
 
 /**
- * Bir iş akışı kuralı.
+ * A workflow rule.
  *
- * triggerConfig ve actions veritabanında JSON metin olarak saklanır.
- * QBMapper getTriggerConfig()/getActions() getter'larını doğrudan kullandığı
- * için bu getter'lar DB'ye uygun şekilde daima string döndürür;
- * uygulama tarafı *Array erişimlerini kullanır.
+ * triggerConfig and actions are stored as JSON text in the database.
+ * Because QBMapper uses the getTriggerConfig()/getActions() getters directly,
+ * these getters always return strings as required by the DB layer;
+ * application code uses the *Array accessors.
  *
  * @method string getCreator()
  * @method void setCreator(string $creator)
  * @method string getTitle()
  * @method void setTitle(string $title)
- * @method int getBoardId()  0 = tüm boardlar (yalnızca yönetici)
+ * @method int getBoardId()  0 = all boards (admins only)
  * @method void setBoardId(int $boardId)
  * @method string getTriggerType()
  * @method void setTriggerType(string $triggerType)
@@ -38,9 +38,9 @@ class Rule extends Entity {
 	protected $boardId;
 	/** @var string */
 	protected $triggerType;
-	/** @var string|null ham JSON (DB değeri) */
+	/** @var string|null raw JSON (DB value) */
 	protected $triggerConfig;
-	/** @var string|null ham JSON (DB değeri) */
+	/** @var string|null raw JSON (DB value) */
 	protected $actions;
 	/** @var bool */
 	protected $enabled;
@@ -59,7 +59,7 @@ class Rule extends Entity {
 		$this->addType('updatedAt', 'integer');
 	}
 
-	/* --- DB erişimleri (QBMapper bunları kullanır, string olmalı) --- */
+	/* --- DB accessors (used by QBMapper, must be strings) --- */
 
 	public function getTriggerConfig(): ?string {
 		return $this->triggerConfig;
@@ -79,7 +79,7 @@ class Rule extends Entity {
 		$this->markFieldUpdated('actions');
 	}
 
-	/* --- Uygulama erişimleri (dizi) --- */
+	/* --- Application accessors (arrays) --- */
 
 	/**
 	 * @return array<string, mixed>
@@ -100,7 +100,7 @@ class Rule extends Entity {
 	 */
 	public function getActionsArray(): array {
 		$actions = $this->decode($this->actions);
-		// Tek nesne case'i: [{"type":...}] yerine {"type":...} saklanmışsa
+		// Single object case: {"type":...} stored instead of [{"type":...}]
 		return isset($actions['type']) ? [$actions] : array_values(array_filter($actions, 'is_array'));
 	}
 

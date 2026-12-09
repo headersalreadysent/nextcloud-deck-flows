@@ -10,7 +10,7 @@ use OCA\Deck\Db\LabelMapper;
 use OCA\DeckFlows\Db\Rule;
 
 /**
- * Kuralın tetikleyici koşullarının (triggerConfig) karta uygulanıp uygulanmayacağına karar verir.
+ * Decides whether a rule's trigger conditions (triggerConfig) apply to a card.
  */
 class RuleMatcher {
 	public function __construct(
@@ -22,19 +22,19 @@ class RuleMatcher {
 	public function matches(Rule $rule, Card $card, ?Card $before): bool {
 		$config = $rule->getTriggerConfigArray();
 
-		// Kaynak/hedef liste filtresi (kartın olay anındaki güncel listesi)
+		// Source stack filter (the card's current stack at event time)
 		$stackIds = array_map('intval', (array)($config['stackIds'] ?? []));
 		if ($stackIds !== [] && !in_array((int)$card->getStackId(), $stackIds, true)) {
 			return false;
 		}
 
-		// Başlık filtresi
+		// Title filter
 		$titleContains = trim((string)($config['titleContains'] ?? ''));
 		if ($titleContains !== '' && mb_stripos((string)$card->getTitle(), $titleContains) === false) {
 			return false;
 		}
 
-		// Etiket filtresi: kartın bu etiketlerin TAMAMINA sahip olması gerekir
+		// Label filter: the card must have ALL of these labels
 		$labelIds = array_map('intval', (array)($config['labelIds'] ?? []));
 		if ($labelIds !== []) {
 			$assigned = [];
@@ -48,7 +48,7 @@ class RuleMatcher {
 			}
 		}
 
-		// Atanan kullanıcı filtresi
+		// Assignee filter
 		$assignedTo = trim((string)($config['assignedTo'] ?? ''));
 		if ($assignedTo !== '') {
 			$participants = [];

@@ -1,6 +1,10 @@
 /**
- * Deck Flows — kural yönetimi arayüzü.
- * Build adımı gerektirmez; Nextcloud çekirdeğinin sağladığı OC globalini kullanır.
+ * Deck Flows — rule management UI.
+ * No build step required; uses the OC global provided by the Nextcloud server.
+ *
+ * i18n: source language is English. Translations for the current user's
+ * language are injected into window.DECKFLOWS.translations by the app template
+ * (see templates/main.php + PageController::loadTranslations()).
  */
 (function () {
 	'use strict';
@@ -11,26 +15,46 @@
 	}
 	const isAdmin = appEl.dataset.admin === '1';
 
-	const TRIGGERS = {
-		card_done: 'Kart "tamamlandı" işaretlendiğinde',
-		card_undone: 'Kartın tamamlanma işareti kaldırıldığında',
-		card_created: 'Yeni kart oluşturulduğunda',
-		card_moved: 'Kart başka bir listeye taşındığında',
-		card_archived: 'Kart arşivlendiğinde',
-		card_unarchived: 'Kart arşivden çıkarıldığında',
-		card_updated: 'Kart güncellendiğinde (her değişiklik)',
+	/* ---------------- i18n ---------------- */
+
+	/**
+	 * Translate a source string. Supports %name placeholders:
+	 * t('Board #%board', { board: 42 })
+	 */
+	const t = (key, params) => {
+		const strings = (window.DECKFLOWS && window.DECKFLOWS.translations) || {};
+		let s = strings[key] || key;
+		if (params) {
+			Object.keys(params).forEach((name) => {
+				s = s.split('%' + name).join(String(params[name]));
+			});
+		}
+		return s;
 	};
 
-	const ACTIONS = {
-		move_to_stack: 'Kartı başka listeye/boarda taşı',
-		mark_done: 'Kartı "tamamlandı" işaretle',
-		mark_undone: 'Tamamlanma işaretini kaldır',
-		add_label: 'Etiket ekle',
-		remove_label: 'Etiket kaldır',
-		assign_user: 'Kullanıcı ata',
-		unassign_user: 'Kullanıcının atamasını kaldır',
-		notify: 'Bildirim gönder',
+	const TRIGGER_TEXTS = {
+		card_done: 'When a card is marked done',
+		card_undone: 'When a card is un-marked done',
+		card_created: 'When a new card is created',
+		card_moved: 'When a card is moved to another stack',
+		card_archived: 'When a card is archived',
+		card_unarchived: 'When a card is un-archived',
+		card_updated: 'When a card is updated (any change)',
 	};
+
+	const ACTION_TEXTS = {
+		move_to_stack: 'Move card to another stack/board',
+		mark_done: 'Mark card as done',
+		mark_undone: 'Remove the done marker',
+		add_label: 'Add a label',
+		remove_label: 'Remove a label',
+		assign_user: 'Assign a user',
+		unassign_user: 'Un-assign a user',
+		notify: 'Send a notification',
+	};
+
+	const triggerLabel = (type) => t(TRIGGER_TEXTS[type] || type);
+	const actionLabel = (type) => t(ACTION_TEXTS[type] || type);
 
 	const state = {
 		rules: [],
@@ -41,7 +65,7 @@
 		runs: null,
 	};
 
-	/* ---------------- yardımcılar ---------------- */
+	/* ---------------- helpers ---------------- */
 
 	const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
 		'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -68,9 +92,9 @@
 		let data = null;
 		try {
 			data = await res.json();
-		} catch (e) { /* boş yanıt */ }
+		} catch (e) { /* empty response */ }
 		if (!res.ok) {
-			const msg = (data && data.message) ? data.message : ('Sunucu hatası (' + res.status + ')');
+			const msg = (data && data.message) ? data.message : t('Server error (%status)', { status: res.status });
 			const err = new Error(msg);
 			err.status = res.status;
 			throw err;
@@ -92,30 +116,30 @@
 	};
 
 	function toast(message, isError) {
-		let t = document.getElementById('df-toast');
-		if (!t) {
-			t = document.createElement('div');
-			t.id = 'df-toast';
-			document.body.appendChild(t);
+		let el = document.getElementById('df-toast');
+		if (!el) {
+			el = document.createElement('div');
+			el.id = 'df-toast';
+			document.body.appendChild(el);
 		}
-		t.textContent = message;
-		t.className = 'df-toast' + (isError ? ' df-toast-error' : ' df-toast-ok') + ' df-toast-visible';
-		clearTimeout(t._timer);
-		t._timer = setTimeout(() => { t.className = 'df-toast'; }, 4000);
+		el.textContent = message;
+		el.className = 'df-toast' + (isError ? ' df-toast-error' : ' df-toast-ok') + ' df-toast-visible';
+		clearTimeout(el._timer);
+		el._timer = setTimeout(() => { el.className = 'df-toast'; }, 4000);
 	}
 
 	function errToast(e) {
-		toast(e && e.message ? e.message : 'Beklenmeyen hata', true);
+		toast(e && e.message ? e.message : t('Unexpected error'), true);
 	}
 
-	/* ---------------- veri yükleme ---------------- */
+	/* ---------------- data loading ---------------- */
 
 	function boardTitle(boardId) {
 		if (boardId === 0) {
-			return 'Tüm boardlar';
+			return t('All boards');
 		}
 		const b = state.boards.find((x) => x.id === boardId);
-		return b ? b.title : ('Board #' + boardId);
+		return b ? b.title : t('Board #%board', { board: boardId });
 	}
 
 	async function ensureMeta(boardId) {
@@ -153,7 +177,7 @@
 	function stackTitle(boardId, stackId) {
 		const meta = state.meta[boardId];
 		const s = meta && meta.stacks ? meta.stacks.find((x) => x.id === stackId) : null;
-		return s ? s.title : ('Liste #' + stackId);
+		return s ? s.title : t('Stack #%stack', { stack: stackId });
 	}
 
 	function findStackAnywhere(stackId) {
@@ -169,23 +193,23 @@
 		return null;
 	}
 
-	/* ---------------- özet metinler ---------------- */
+	/* ---------------- summaries ---------------- */
 
 	function ruleTriggerSummary(rule) {
-		let text = TRIGGERS[rule.triggerType] || rule.triggerType;
+		let text = triggerLabel(rule.triggerType);
 		const parts = [];
 		const cfg = rule.triggerConfig || {};
-		(cfg.stackIds || []).forEach((sid) => parts.push('liste: ' + stackTitle(rule.boardId, sid)));
+		(cfg.stackIds || []).forEach((sid) => parts.push(t('stack: %stack', { stack: stackTitle(rule.boardId, sid) })));
 		(cfg.labelIds || []).forEach((lid) => {
 			const meta = state.meta[rule.boardId];
 			const l = meta && meta.labels ? meta.labels.find((x) => x.id === lid) : null;
-			parts.push('etiket: ' + (l ? l.title : '#' + lid));
+			parts.push(t('label: %label', { label: l ? l.title : '#' + lid }));
 		});
 		if (cfg.titleContains) {
-			parts.push('başlıkta "' + cfg.titleContains + '" geçerse');
+			parts.push(t('title contains "%text"', { text: cfg.titleContains }));
 		}
 		if (cfg.assignedTo) {
-			parts.push('atanan: ' + cfg.assignedTo);
+			parts.push(t('assigned to: %user', { user: cfg.assignedTo }));
 		}
 		if (parts.length) {
 			text += ' (' + parts.join(', ') + ')';
@@ -198,26 +222,26 @@
 			switch (a.type) {
 			case 'move_to_stack': {
 				const found = findStackAnywhere(a.stackId);
-				return ACTIONS.move_to_stack + ' → ' + (found ? found.title : 'Liste #' + a.stackId);
+				return actionLabel('move_to_stack') + ' → ' + (found ? found.title : t('Stack #%stack', { stack: a.stackId }));
 			}
 			case 'add_label':
 			case 'remove_label': {
 				const meta = state.meta[rule.boardId];
 				const l = meta && meta.labels ? meta.labels.find((x) => x.id === a.labelId) : null;
-				return ACTIONS[a.type] + ': ' + (l ? l.title : '#' + a.labelId);
+				return actionLabel(a.type) + ': ' + (l ? l.title : '#' + a.labelId);
 			}
 			case 'assign_user':
 			case 'unassign_user':
-				return ACTIONS[a.type] + ': ' + a.userId;
+				return actionLabel(a.type) + ': ' + a.userId;
 			case 'notify':
-				return ACTIONS.notify + ': ' + (a.users || []).join(', ');
+				return actionLabel('notify') + ': ' + (a.users || []).join(', ');
 			default:
-				return ACTIONS[a.type] || a.type;
+				return actionLabel(a.type);
 			}
 		});
 	}
 
-	/** Kuralların ihtiyaç duyduğu board/liste/etiket verilerini topluca yükle */
+	/** Bulk-load the board/stack/label data the rules need for rendering */
 	async function preloadRuleMeta(rules) {
 		const boardIds = new Set();
 		rules.forEach((r) => {
@@ -226,7 +250,7 @@
 			}
 			(r.actions || []).forEach((a) => {
 				if (a.type === 'move_to_stack') {
-					// hedef stack'in board'unu bul (önce bilinenlerden, olmazsa hepsini dene)
+					// find the board of the target stack (known ones first, otherwise try all)
 					const found = findStackAnywhere(a.stackId);
 					if (!found) {
 						state.boards.forEach((b) => boardIds.add(b.id));
@@ -237,7 +261,7 @@
 		await Promise.all([...boardIds].map((id) => ensureMeta(id).catch(() => null)));
 	}
 
-	/* ---------------- ana liste render ---------------- */
+	/* ---------------- main list rendering ---------------- */
 
 	function renderRules() {
 		const wrap = document.getElementById('df-content');
@@ -246,32 +270,31 @@
 		}
 		if (!state.rules.length) {
 			wrap.innerHTML = '<div class="df-empty">'
-				+ '<p>Henüz tanımlı kural yok.</p>'
-				+ '<p class="df-hint">Örnek: "Projeler board\'unda bir kart TAMAMLANDI olarak işaretlendiğinde, '
-				+ 'kartı \'Tamamlanan\' board\'una taşı."</p>'
+				+ '<p>' + esc(t('No rules defined yet.')) + '</p>'
+				+ '<p class="df-hint">' + esc(t('Example: "When a card on the Projects board is marked DONE, move it to the Completed board."')) + '</p>'
 				+ '</div>';
 			return;
 		}
 
 		let html = '<table class="df-table"><thead><tr>'
-			+ '<th title="Etkin">Aktif</th><th>Kural adı</th><th>Kaynak board</th>'
-			+ '<th>Ne olduğunda?</th><th>Ne olsun?</th><th></th></tr></thead><tbody>';
+			+ '<th title="' + esc(t('Enabled')) + '">' + esc(t('Active')) + '</th><th>' + esc(t('Rule name')) + '</th><th>' + esc(t('Source board')) + '</th>'
+			+ '<th>' + esc(t('When…')) + '</th><th>' + esc(t('Then…')) + '</th><th></th></tr></thead><tbody>';
 
 		state.rules.forEach((r) => {
 			html += '<tr data-id="' + r.id + '">'
-				+ '<td><input type="checkbox" class="df-toggle" ' + (r.enabled ? 'checked' : '') + ' title="Etkin/pasif"></td>'
+				+ '<td><input type="checkbox" class="df-toggle" ' + (r.enabled ? 'checked' : '') + ' title="' + esc(t('Enabled/disabled')) + '"></td>'
 				+ '<td class="df-title-cell">' + esc(r.title)
-				+ (r.creator && !isAdmin ? '' : ('<div class="df-sub">sahip: ' + esc(r.creator) + '</div>'))
+				+ (r.creator && !isAdmin ? '' : ('<div class="df-sub">' + esc(t('owner: %owner', { owner: r.creator })) + '</div>'))
 				+ '</td>'
 				+ '<td>' + esc(boardTitle(r.boardId)) + '</td>'
 				+ '<td>' + esc(ruleTriggerSummary(r)) + '</td>'
 				+ '<td><ul class="df-actions-list">'
-				+ ruleActionSummary(r).map((t) => '<li>' + esc(t) + '</li>').join('')
+				+ ruleActionSummary(r).map((x) => '<li>' + esc(x) + '</li>').join('')
 				+ '</ul></td>'
 				+ '<td class="df-row-actions">'
-				+ '<button class="button primary df-btn-edit">Düzenle</button> '
-				+ '<button class="button df-btn-history">Geçmiş</button> '
-				+ '<button class="button danger df-btn-delete">Sil</button>'
+				+ '<button class="button primary df-btn-edit">' + esc(t('Edit')) + '</button> '
+				+ '<button class="button df-btn-history">' + esc(t('History')) + '</button> '
+				+ '<button class="button danger df-btn-delete">' + esc(t('Delete')) + '</button>'
 				+ '</td></tr>';
 		});
 		html += '</tbody></table>';
@@ -284,7 +307,7 @@
 				try {
 					await api.updateRule(id, rulePayload(rule, ev.target.checked));
 					rule.enabled = ev.target.checked;
-					toast('Kural ' + (rule.enabled ? 'etkinleştirildi' : 'devre dışı bırakıldı'));
+					toast(rule.enabled ? t('Rule enabled') : t('Rule disabled'));
 				} catch (e) {
 					errToast(e);
 					ev.target.checked = rule.enabled;
@@ -293,14 +316,14 @@
 			tr.querySelector('.df-btn-edit').addEventListener('click', () => openBuilder(rule));
 			tr.querySelector('.df-btn-history').addEventListener('click', () => openHistory(rule));
 			tr.querySelector('.df-btn-delete').addEventListener('click', async () => {
-				if (!confirm('"' + rule.title + '" kuralı silinsin mi?')) {
+				if (!confirm(t('Delete the rule "%name"?', { name: rule.title }))) {
 					return;
 				}
 				try {
 					await api.deleteRule(id);
 					state.rules = state.rules.filter((x) => x.id !== id);
 					renderRules();
-					toast('Kural silindi');
+					toast(t('Rule deleted'));
 				} catch (e) {
 					errToast(e);
 				}
@@ -319,7 +342,7 @@
 		};
 	}
 
-	/* ---------------- kural kurucusu (dialog) ---------------- */
+	/* ---------------- rule builder (dialog) ---------------- */
 
 	function newDraft() {
 		return {
@@ -342,7 +365,7 @@
 				boardId: rule.boardId,
 				triggerType: rule.triggerType,
 				triggerConfig: Object.assign({ stackIds: [], labelIds: [], titleContains: '', assignedTo: '' }, rule.triggerConfig || {}),
-				// move eylemleri için hedef board'u tahmin et
+				// guess the destination board for move actions
 				actions: (rule.actions || []).map((a) => {
 					const copy = Object.assign({}, a);
 					if (a.type === 'move_to_stack') {
@@ -358,7 +381,7 @@
 		}
 		state.draft = draft;
 		if (draft.id && draft.actions.some((a) => a.type === 'move_to_stack')) {
-			// Taşıma eylemlerinin hedef board'unu çözmek için board meta verilerini yükle
+			// load board metadata to resolve the destination board of the move actions
 			await Promise.all(state.boards.map((b) => ensureMeta(b.id).catch(() => null)));
 			draft.actions.forEach((a) => {
 				if (a.type === 'move_to_stack') {
@@ -385,29 +408,29 @@
 			.map((b) => '<option value="' + b.id + '" ' + (b.id === d.boardId ? 'selected' : '') + '>' + esc(b.title) + '</option>')
 			.join('');
 		if (isAdmin) {
-			boardOptions = '<option value="0" ' + (d.boardId === 0 ? 'selected' : '') + '>Tüm boardlar (global)</option>' + boardOptions;
+			boardOptions = '<option value="0" ' + (d.boardId === 0 ? 'selected' : '') + '>' + esc(t('All boards (global)')) + '</option>' + boardOptions;
 		}
 
-		let triggerOptions = Object.entries(TRIGGERS)
-			.map(([k, v]) => '<option value="' + k + '" ' + (k === d.triggerType ? 'selected' : '') + '>' + esc(v) + '</option>')
+		let triggerOptions = Object.keys(TRIGGER_TEXTS)
+			.map((k) => '<option value="' + k + '" ' + (k === d.triggerType ? 'selected' : '') + '>' + esc(triggerLabel(k)) + '</option>')
 			.join('');
 
-		let html = '<form id="df-rule-form"><h2>' + (d.id ? 'Kuralı düzenle' : 'Yeni kural') + '</h2>';
+		let html = '<form id="df-rule-form"><h2>' + esc(d.id ? t('Edit rule') : t('New rule')) + '</h2>';
 
-		html += '<label class="df-field"><span>Kural adı</span>'
-			+ '<input type="text" id="df-f-title" maxlength="200" value="' + esc(d.title) + '" placeholder="örn. Tamamlananlar Tamamlanan boarduna taşınsın"></label>';
+		html += '<label class="df-field"><span>' + esc(t('Rule name')) + '</span>'
+			+ '<input type="text" id="df-f-title" maxlength="200" value="' + esc(d.title) + '" placeholder="' + esc(t('e.g. Move completed cards to the Completed board')) + '"></label>';
 
-		html += '<label class="df-field"><span>Kaynak board</span>'
+		html += '<label class="df-field"><span>' + esc(t('Source board')) + '</span>'
 			+ '<select id="df-f-board">' + boardOptions + '</select></label>';
 
-		html += '<div class="df-section"><h3>NE OLDUĞUNDA?</h3>'
-			+ '<label class="df-field"><span>Tetikleyici</span><select id="df-f-trigger">' + triggerOptions + '</select></label>';
+		html += '<div class="df-section"><h3>' + esc(t('WHEN…')) + '</h3>'
+			+ '<label class="df-field"><span>' + esc(t('Trigger')) + '</span><select id="df-f-trigger">' + triggerOptions + '</select></label>';
 
 		if (d.boardId) {
 			const stacks = meta.stacks || [];
 			const labels = meta.labels || [];
 			if (stacks.length) {
-				html += '<div class="df-field"><span>Liste koşulu (kart bu listelerden birindeyse; boş = tümü)</span>'
+				html += '<div class="df-field"><span>' + esc(t('Stack condition (card in one of these stacks; empty = all)')) + '</span>'
 					+ '<div class="df-chips">'
 					+ stacks.map((s) => '<label class="df-chip"><input type="checkbox" class="df-cfg-stack" value="' + s.id + '" '
 						+ (d.triggerConfig.stackIds.includes(s.id) ? 'checked' : '') + '> ' + esc(s.title) + '</label>')
@@ -415,7 +438,7 @@
 					+ '</div></div>';
 			}
 			if (labels.length) {
-				html += '<div class="df-field"><span>Etiket koşulu (kartta bu etiketlerin tümü varsa; boş = tüm kartlar)</span>'
+				html += '<div class="df-field"><span>' + esc(t('Label condition (card has all of these labels; empty = all cards)')) + '</span>'
 					+ '<div class="df-chips">'
 					+ labels.map((l) => '<label class="df-chip"><input type="checkbox" class="df-cfg-label" value="' + l.id + '" '
 						+ (d.triggerConfig.labelIds.includes(l.id) ? 'checked' : '')
@@ -425,21 +448,21 @@
 			}
 		}
 
-		html += '<label class="df-field"><span>Başlıkta geçen metin (isteğe bağlı)</span>'
-			+ '<input type="text" id="df-f-titlecontains" maxlength="100" value="' + esc(d.triggerConfig.titleContains) + '" placeholder="örn. [hata]"></label>';
+		html += '<label class="df-field"><span>' + esc(t('Text in title (optional)')) + '</span>'
+			+ '<input type="text" id="df-f-titlecontains" maxlength="100" value="' + esc(d.triggerConfig.titleContains) + '" placeholder="' + esc(t('e.g. [bug]')) + '"></label>';
 
-		html += '<div class="df-field"><span>Kart şu kullanıcıya atanmışsa (isteğe bağlı)</span>'
+		html += '<div class="df-field"><span>' + esc(t('If the card is assigned to this user (optional)')) + '</span>'
 			+ userSearchBoxHtml('df-f-assigned', d.triggerConfig.assignedTo ? [{ id: d.triggerConfig.assignedTo, name: d.triggerConfig.assignedTo }] : [], false)
 			+ '</div>';
 
-		html += '</div><div class="df-section"><h3>NE OLSUN?</h3><div id="df-actions"></div>'
-			+ '<button type="button" class="button" id="df-add-action">+ Eylem ekle</button></div>';
+		html += '</div><div class="df-section"><h3>' + esc(t('THEN…')) + '</h3><div id="df-actions"></div>'
+			+ '<button type="button" class="button" id="df-add-action">' + esc(t('+ Add action')) + '</button></div>';
 
-		html += '<label class="df-chip"><input type="checkbox" id="df-f-enabled" ' + (d.enabled ? 'checked' : '') + '> Kural etkin</label>';
+		html += '<label class="df-chip"><input type="checkbox" id="df-f-enabled" ' + (d.enabled ? 'checked' : '') + '> ' + esc(t('Rule enabled')) + '</label>';
 
 		html += '<div class="df-dialog-buttons">'
-			+ '<button type="button" class="button" id="df-cancel">Vazgeç</button>'
-			+ '<button type="submit" class="button primary" id="df-save">Kaydet</button>'
+			+ '<button type="button" class="button" id="df-cancel">' + esc(t('Cancel')) + '</button>'
+			+ '<button type="submit" class="button primary" id="df-save">' + esc(t('Save')) + '</button>'
 			+ '</div></form>';
 
 		dlg.innerHTML = html;
@@ -454,7 +477,7 @@
 			+ '</span>').join('');
 		return '<div class="df-userpicker" data-prefix="' + prefix + '" data-multiple="' + (multiple ? '1' : '0') + '">'
 			+ '<div class="df-selected">' + chips + '</div>'
-			+ '<input type="search" class="df-user-search" placeholder="Kullanıcı ara…" autocomplete="off">'
+			+ '<input type="search" class="df-user-search" placeholder="' + esc(t('Search user…')) + '" autocomplete="off">'
 			+ '<div class="df-user-results"></div>'
 			+ '</div>';
 	}
@@ -469,7 +492,7 @@
 		d.actions.forEach((a, i) => {
 			html += '<div class="df-action-row" data-index="' + i + '">'
 				+ '<select class="df-action-type">'
-				+ Object.entries(ACTIONS).map(([k, v]) => '<option value="' + k + '" ' + (k === a.type ? 'selected' : '') + '>' + esc(v) + '</option>').join('')
+				+ Object.keys(ACTION_TEXTS).map((k) => '<option value="' + k + '" ' + (k === a.type ? 'selected' : '') + '>' + esc(actionLabel(k)) + '</option>').join('')
 				+ '</select>';
 
 			switch (a.type) {
@@ -480,7 +503,7 @@
 					+ '<select class="df-dest-board">'
 					+ state.boards.map((b) => '<option value="' + b.id + '" ' + (b.id === destBoardId ? 'selected' : '') + '>' + esc(b.title) + '</option>').join('')
 					+ '</select> → <select class="df-dest-stack">'
-					+ '<option value="">— liste seçin —</option>'
+					+ '<option value="">' + esc(t('— select stack —')) + '</option>'
 					+ (meta.stacks || []).map((s) => '<option value="' + s.id + '" ' + (s.id === a.stackId ? 'selected' : '') + '>' + esc(s.title) + '</option>').join('')
 					+ '</select></span>';
 				break;
@@ -488,7 +511,7 @@
 			case 'add_label':
 			case 'remove_label': {
 				const meta = state.draft.boardId ? (state.meta[state.draft.boardId] || {}) : {};
-				html += '<span class="df-action-params"><select class="df-action-label"><option value="">— etiket seçin —</option>'
+				html += '<span class="df-action-params"><select class="df-action-label"><option value="">' + esc(t('— select label —')) + '</option>'
 					+ (meta.labels || []).map((l) => '<option value="' + l.id + '" ' + (l.id === a.labelId ? 'selected' : '') + '>' + esc(l.title) + '</option>').join('')
 					+ '</select></span>';
 				break;
@@ -506,11 +529,11 @@
 				break;
 			}
 
-			html += '<button type="button" class="button danger df-action-remove" title="Eylemi kaldır">✕</button></div>';
+			html += '<button type="button" class="button danger df-action-remove" title="' + esc(t('Remove action')) + '">✕</button></div>';
 		});
 		wrap.innerHTML = html;
 
-		// olay bağlama
+		// event binding
 		wrap.querySelectorAll('.df-action-row').forEach((row) => {
 			const i = parseInt(row.dataset.index, 10);
 			const a = d.actions[i];
@@ -524,7 +547,7 @@
 			});
 			row.querySelector('.df-action-remove').addEventListener('click', () => {
 				if (d.actions.length === 1) {
-					toast('Kuralda en az bir eylem olmalı', true);
+					toast(t('The rule must contain at least one action'), true);
 					return;
 				}
 				d.actions.splice(i, 1);
@@ -594,7 +617,7 @@
 						const users = await api.searchUsers(term);
 						results.innerHTML = (users || []).map((u) => '<button type="button" class="df-user-option" data-uid="' + esc(u.id) + '">'
 							+ esc(u.name) + ' <span>(' + esc(u.id) + ')</span></button>').join('')
-							|| '<div class="df-hint">kullanıcı bulunamadı</div>';
+							|| '<div class="df-hint">' + esc(t('No users found')) + '</div>';
 						results.querySelectorAll('.df-user-option').forEach((btn) => {
 							btn.addEventListener('click', () => {
 								const uid = btn.dataset.uid;
@@ -605,7 +628,7 @@
 							});
 						});
 					} catch (e) {
-						results.innerHTML = '<div class="df-hint">arama başarısız</div>';
+						results.innerHTML = '<div class="df-hint">' + esc(t('Search failed')) + '</div>';
 					}
 				}, 300);
 			});
@@ -655,13 +678,13 @@
 			});
 		});
 
-		// "atanmışsa" seçici (tekli)
+		// "assigned to" picker (single)
 		const assignedPicker = document.querySelector('#df-f-assigned, .df-userpicker[data-prefix="df-f-assigned"]');
 		if (assignedPicker) {
 			const holder = { userId: d.triggerConfig.assignedTo || null };
 			bindUserPicker({ querySelectorAll: () => [assignedPicker] }, holder);
 			assignedPicker.addEventListener('click', () => { /* noop */ });
-			// kaydetme anında okumak için
+			// read back when saving
 			assignedPicker._holder = holder;
 		}
 
@@ -683,23 +706,23 @@
 			let payload;
 			try {
 				if (!d.title.trim()) {
-					throw new Error('Kural adı zorunlu');
+					throw new Error(t('Rule name is required'));
 				}
 				const cleanActions = d.actions.map((a) => {
 					if (a.type === 'move_to_stack') {
-						if (!a.stackId) { throw new Error('Taşıma eylemi için hedef liste seçin'); }
+						if (!a.stackId) { throw new Error(t('Select a destination stack for the move action')); }
 						return { type: a.type, stackId: a.stackId };
 					}
 					if (a.type === 'add_label' || a.type === 'remove_label') {
-						if (!a.labelId) { throw new Error('Etiket eylemi için etiket seçin'); }
+						if (!a.labelId) { throw new Error(t('Select a label for the label action')); }
 						return { type: a.type, labelId: a.labelId };
 					}
 					if (a.type === 'assign_user' || a.type === 'unassign_user') {
-						if (!a.userId) { throw new Error('Kullanıcı eylemi için kullanıcı seçin'); }
+						if (!a.userId) { throw new Error(t('Select a user for the user action')); }
 						return { type: a.type, userId: a.userId };
 					}
 					if (a.type === 'notify') {
-						if (!a.users || !a.users.length) { throw new Error('Bildirim için en az bir alıcı seçin'); }
+						if (!a.users || !a.users.length) { throw new Error(t('Select at least one recipient for the notification')); }
 						return { type: a.type, users: a.users };
 					}
 					return { type: a.type };
@@ -719,7 +742,7 @@
 					enabled: d.enabled,
 				};
 			} catch (e) {
-				toast(e.message || 'Kuralı kontrol edin', true);
+				toast(e.message || t('Please check the rule'), true);
 				return;
 			}
 
@@ -734,37 +757,51 @@
 				document.getElementById('df-rule-dialog').close();
 				await preloadRuleMeta(state.rules).catch(() => null);
 				renderRules();
-				toast('Kural kaydedildi');
+				toast(t('Rule saved'));
 			} catch (e) {
 				errToast(e);
 			}
 		});
 	}
 
-	/* ---------------- geçmiş ---------------- */
+	/* ---------------- history ---------------- */
+
+	function statusLabel(status) {
+		if (status === 'ok') {
+			return t('ok');
+		}
+		if (status === 'skipped') {
+			return t('skipped');
+		}
+		if (status === 'error') {
+			return t('error');
+		}
+		return status;
+	}
 
 	async function openHistory(rule) {
 		const dlg = document.getElementById('df-runs-dialog');
-		dlg.innerHTML = '<h2>Çalışma geçmişi: ' + esc(rule.title) + '</h2><div class="df-loading">Yükleniyor…</div>';
+		const title = t('Run history: %rule', { rule: rule.title });
+		dlg.innerHTML = '<h2>' + esc(title) + '</h2><div class="df-loading">' + esc(t('Loading…')) + '</div>';
 		dlg.showModal();
 		try {
 			const runs = await api.runs(rule.id);
+			const closeBtn = '<div class="df-dialog-buttons"><button type="button" class="button primary" onclick="this.closest(\'dialog\').close()">' + esc(t('Close')) + '</button></div>';
 			if (!runs || !runs.length) {
-				dlg.innerHTML = '<h2>Çalışma geçmişi: ' + esc(rule.title) + '</h2><p class="df-hint">Bu kural henüz hiç çalışmadı.</p>'
-					+ '<div class="df-dialog-buttons"><button type="button" class="button primary" onclick="this.closest(\'dialog\').close()">Kapat</button></div>';
+				dlg.innerHTML = '<h2>' + esc(title) + '</h2><p class="df-hint">' + esc(t('This rule has not run yet.')) + '</p>' + closeBtn;
 				return;
 			}
-			let html = '<h2>Çalışma geçmişi: ' + esc(rule.title) + '</h2><table class="df-table"><thead><tr>'
-				+ '<th>Zaman</th><th>Durum</th><th>Kart</th><th>Aktör</th><th>Sonuç</th></tr></thead><tbody>';
+			let html = '<h2>' + esc(title) + '</h2><table class="df-table"><thead><tr>'
+				+ '<th>' + esc(t('Time')) + '</th><th>' + esc(t('Status')) + '</th><th>' + esc(t('Card')) + '</th><th>' + esc(t('Actor')) + '</th><th>' + esc(t('Result')) + '</th></tr></thead><tbody>';
 			runs.forEach((run) => {
 				const dt = new Date(run.createdAt * 1000);
 				html += '<tr><td>' + dt.toLocaleString() + '</td>'
-					+ '<td><span class="df-badge df-badge-' + esc(run.status) + '">' + esc(run.status) + '</span></td>'
+					+ '<td><span class="df-badge df-badge-' + esc(run.status) + '">' + esc(statusLabel(run.status)) + '</span></td>'
 					+ '<td>#' + run.cardId + '</td>'
 					+ '<td>' + esc(run.actor || '-') + '</td>'
 					+ '<td>' + esc(run.message) + '</td></tr>';
 			});
-			html += '</tbody></table><div class="df-dialog-buttons"><button type="button" class="button primary" onclick="this.closest(\'dialog\').close()">Kapat</button></div>';
+			html += '</tbody></table>' + closeBtn;
 			dlg.innerHTML = html;
 		} catch (e) {
 			errToast(e);
@@ -772,13 +809,13 @@
 		}
 	}
 
-	/* ---------------- başlat ---------------- */
+	/* ---------------- boot ---------------- */
 
 	function renderShell() {
 		appEl.innerHTML = '<div class="df-header">'
 			+ '<div><h1>Deck Flows</h1>'
-			+ '<p class="df-sub">Deck kartlarınız için "şu olduğunda, bunu yap" kuralları.</p></div>'
-			+ '<button class="button primary" id="df-new-rule">+ Yeni kural</button>'
+			+ '<p class="df-sub">' + esc(t('Workflow rules ("when this happens, do that") for your Deck cards.')) + '</p></div>'
+			+ '<button class="button primary" id="df-new-rule">' + esc(t('+ New rule')) + '</button>'
 			+ '</div>'
 			+ '<div id="df-content"></div>'
 			+ '<dialog id="df-rule-dialog" class="df-dialog"></dialog>'
@@ -794,12 +831,12 @@
 			state.rules = rules || [];
 			state.boards = (boards || [])
 				.filter((b) => !b.deletedAt && !b.archived)
-				.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'tr'));
+				.sort((a, b) => (a.title || '').localeCompare(b.title || ''));
 			await preloadRuleMeta(state.rules).catch(() => null);
 			renderRules();
 		} catch (e) {
 			errToast(e);
-			document.getElementById('df-content').innerHTML = '<div class="df-empty">Kurallar yüklenemedi. Deck uygulamasının etkin olduğundan emin olun.</div>';
+			document.getElementById('df-content').innerHTML = '<div class="df-empty">' + esc(t('Could not load the rules. Make sure the Deck app is enabled.')) + '</div>';
 		}
 	}
 
