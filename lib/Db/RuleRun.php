@@ -45,7 +45,6 @@ class RuleRun extends Entity {
 		$this->addType('createdAt', 'integer');
 	}
 
-	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->getId(),

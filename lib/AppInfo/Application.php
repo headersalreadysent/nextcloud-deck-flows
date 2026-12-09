@@ -21,7 +21,6 @@ class Application extends App implements IBootstrap {
 		parent::__construct(self::APP_ID, $urlParams);
 	}
 
-	#[\Override]
 	public function register(IRegistrationContext $context): void {
 		// Keep the app from crashing even when Deck is not installed
 		if (class_exists(CardUpdatedEvent::class)) {
@@ -35,7 +34,6 @@ class Application extends App implements IBootstrap {
 		$context->registerCommand(RunRuleCommand::class);
 	}
 
-	#[\Override]
 	public function boot(IBootContext $context): void {
 	}
 }

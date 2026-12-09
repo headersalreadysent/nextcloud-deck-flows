@@ -35,7 +35,6 @@ class CardEventListener implements IEventListener {
 	) {
 	}
 
-	#[\Override]
 	public function handle(Event $event): void {
 		if (self::$executing) {
 			// Ignore events triggered by our own actions (loop guard)

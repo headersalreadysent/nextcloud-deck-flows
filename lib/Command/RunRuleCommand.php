@@ -31,7 +31,6 @@ class RunRuleCommand extends Command {
 		parent::__construct();
 	}
 
-	#[\Override]
 	protected function configure(): void {
 		$this->setName('deckflows:run')
 			->setDescription('Manually run a Deck Flows rule against a card (for testing)')
@@ -39,7 +38,6 @@ class RunRuleCommand extends Command {
 			->addArgument('cardId', InputArgument::REQUIRED, 'Deck card id');
 	}
 
-	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$ruleId = (int)$input->getArgument('ruleId');
 		$cardId = (int)$input->getArgument('cardId');

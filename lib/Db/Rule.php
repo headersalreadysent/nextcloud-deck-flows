@@ -114,7 +114,6 @@ class Rule extends Entity {
 	/**
 	 * @return array<string, mixed>
 	 */
-	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->getId(),
