@@ -12,6 +12,7 @@
 	height: 100%;
 	overflow-y: auto;
 	box-sizing: border-box;
+	background: var(--color-main-background);
 }
 
 .df-loading {
@@ -114,6 +115,15 @@
 
 .df-dialog::backdrop {
 	background: rgba(0, 0, 0, 0.45);
+}
+
+/*
+ * Nextcloud's server CSS styles the plain <dialog> element and can
+ * override the UA rule that hides closed dialogs; without this a
+ * closed dialog renders as a stray box on the page.
+ */
+.df-dialog:not([open]) {
+	display: none !important;
 }
 
 .df-dialog h2 {
