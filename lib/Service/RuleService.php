@@ -306,7 +306,8 @@ class RuleService {
 					break;
 				}
 
-				case RuleDefinition::ACTION_NOTIFY: {
+				case RuleDefinition::ACTION_NOTIFY:
+				case RuleDefinition::ACTION_SEND_EMAIL: {
 					$users = array_values(array_unique(array_filter(
 						array_map(static fn ($u): string => trim((string)$u), (array)($action['users'] ?? [])),
 						static fn (string $u): bool => $u !== ''

@@ -38,7 +38,8 @@ değiştiğinde kurallar otomatik çalışır.
 - Kartı arşivle / arşivden çıkar
 - Etiket ekle / kaldır
 - Kullanıcı ata / atamasını kaldır
-- Nextcloud bildirimi gönder
+- Nextcloud bildirimi veya e-postası gönder (kullanıcının Nextcloud hesabındaki
+  e-posta adresine; sunucuda SMTP yapılandırılmış olmalıdır)
 
 **Yönetim**
 

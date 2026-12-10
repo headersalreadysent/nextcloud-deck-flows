@@ -13,6 +13,7 @@ use OCA\DeckFlows\Db\Rule;
 use OCA\DeckFlows\Db\RuleRunMapper;
 use OCA\DeckFlows\Listener\CardEventListener;
 use OCP\IL10N;
+use OCP\IMailer;
 use OCP\IURLGenerator;
 use OCP\IUserManager;
 use OCP\Notification\IManager as INotificationManager;
@@ -33,6 +34,7 @@ class RuleExecutor {
 		private IUserManager $userManager,
 		private INotificationManager $notificationManager,
 		private IURLGenerator $urlGenerator,
+		private IMailer $mailer,
 		private LoggerInterface $logger,
 		private IL10N $l,
 	) {
@@ -210,6 +212,52 @@ class RuleExecutor {
 					}
 				}
 				return $this->l->t('notification sent to %count user(s)', ['count' => $sent]);
+			}
+
+			case 'send_email': {
+				$users = array_values(array_filter((array)($action['users'] ?? []), static fn ($u) => is_string($u) && $u !== ''));
+				if ($users === []) {
+					throw new \RuntimeException($this->l->t('no email recipients'));
+				}
+				$card = $this->cardMapper->find($cardId);
+				$boardId = $this->stackMapper->findBoardId((int)$card->getStackId()) ?? $cardBoardId;
+				$link = $this->getCardUrl($boardId, $cardId);
+				$subject = $this->l->t('Deck Flows: rule "%rule" matched the card "%card"', [
+					'rule' => (string)$rule->getTitle(),
+					'card' => (string)$card->getTitle(),
+				]);
+
+				$sent = 0;
+				$noAddress = 0;
+				foreach ($users as $recipient) {
+					$user = $this->userManager->get($recipient);
+					$email = $user?->getEMailAddress();
+					if ($email === null || $email === '') {
+						$noAddress++;
+						continue;
+					}
+					try {
+						$body = $this->l->t("The Deck Flows rule \"%rule\" matched the card \"%card\".\n\nOpen the card: %link", [
+							'rule' => (string)$rule->getTitle(),
+							'card' => (string)$card->getTitle(),
+							'link' => $link,
+						]);
+						$message = $this->mailer->createMessage();
+						$message->setTo([$email => $user->getDisplayName()]);
+						$message->setSubject($subject);
+						$message->setPlainBody($body);
+						$this->mailer->send($message);
+						$sent++;
+					} catch (\Throwable $e) {
+						// SMTP delivery failed for this recipient
+					}
+				}
+
+				$note = $this->l->t('email sent to %count user(s)', ['count' => $sent]);
+				if ($noAddress > 0) {
+					$note .= ' ' . $this->l->t('(%count user(s) have no email address)', ['count' => $noAddress]);
+				}
+				return $note;
 			}
 
 			default:

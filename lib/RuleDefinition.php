@@ -44,6 +44,7 @@ final class RuleDefinition {
 	public const ACTION_ARCHIVE_CARD = 'archive_card';
 	public const ACTION_UNARCHIVE_CARD = 'unarchive_card';
 	public const ACTION_NOTIFY = 'notify';
+	public const ACTION_SEND_EMAIL = 'send_email';
 
 	/** @return list<string> */
 	public static function actions(): array {
@@ -58,6 +59,7 @@ final class RuleDefinition {
 			self::ACTION_ASSIGN_USER,
 			self::ACTION_UNASSIGN_USER,
 			self::ACTION_NOTIFY,
+			self::ACTION_SEND_EMAIL,
 		];
 	}
 

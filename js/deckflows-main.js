@@ -54,6 +54,7 @@
 		assign_user: 'Assign a user',
 		unassign_user: 'Un-assign a user',
 		notify: 'Send a notification',
+		send_email: 'Send an email',
 	};
 
 	// option maps for the time-based trigger (time_elapsed)
@@ -262,7 +263,8 @@
 			case 'unassign_user':
 				return actionLabel(a.type) + ': ' + a.userId;
 			case 'notify':
-				return actionLabel('notify') + ': ' + (a.users || []).join(', ');
+			case 'send_email':
+				return actionLabel(a.type) + ': ' + (a.users || []).join(', ');
 			default:
 				return actionLabel(a.type);
 			}
@@ -573,6 +575,7 @@
 					+ '</span>';
 				break;
 			case 'notify':
+			case 'send_email':
 				html += '<span class="df-action-params">'
 					+ userSearchBoxHtml('action-notify-' + i, (a.users || []).map((u) => ({ id: u, name: u })), true)
 					+ '</span>';
@@ -591,7 +594,7 @@
 			row.querySelector('.df-action-type').addEventListener('change', (ev) => {
 				a.type = ev.target.value;
 				delete a.stackId; delete a.destBoardId; delete a.labelId; delete a.userId; delete a.users;
-				if (a.type === 'notify') { a.users = []; }
+				if (a.type === 'notify' || a.type === 'send_email') { a.users = []; }
 				if (a.type === 'move_to_stack') { a.destBoardId = state.boards[0] ? state.boards[0].id : null; }
 				renderActions();
 			});
@@ -796,7 +799,7 @@
 						if (!a.userId) { throw new Error(t('Select a user for the user action')); }
 						return { type: a.type, userId: a.userId };
 					}
-					if (a.type === 'notify') {
+					if (a.type === 'notify' || a.type === 'send_email') {
 						if (!a.users || !a.users.length) { throw new Error(t('Select at least one recipient for the notification')); }
 						return { type: a.type, users: a.users };
 					}
