@@ -1,51 +1,106 @@
 /* Deck Flows — personal settings page (Settings → Personal → Deck Flows).
    Self-contained: the app's main.css is not loaded inside the Settings app. */
 
-#deckflows-settings .df-hint {
-	color: var(--color-text-maxcontrast);
-	font-size: 12px;
-	margin-top: -4px;
+#deckflows-settings.section {
+	max-width: 760px;
+	padding: 20px 24px 28px;
+	margin: 0;
 }
 
-.df-settings-desc {
+#deckflows-settings h2 {
+	margin: 0 0 4px;
+	font-size: 20px;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+}
+
+#deckflows-settings .df-settings-desc {
+	margin: 0 0 18px;
 	color: var(--color-text-maxcontrast);
 }
 
-.df-settings-check {
+#deckflows-settings .df-settings-card {
+	background: var(--color-background-dark);
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-large);
+	padding: 16px 18px;
+	margin: 0 0 16px;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 6px 18px rgba(0, 0, 0, 0.04);
+}
+
+#deckflows-settings .df-settings-card h3 {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 14px;
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--color-main-text);
+}
+
+#deckflows-settings .df-settings-card h3::before {
+	content: '';
+	width: 9px;
+	height: 9px;
+	border-radius: 3px;
+	background: var(--color-primary-element);
+	flex: none;
+}
+
+#deckflows-settings .df-settings-lead {
+	margin: 0 0 10px;
+	font-weight: 600;
+}
+
+#deckflows-settings .df-settings-check {
 	display: inline-flex;
 	align-items: center;
 	gap: 8px;
 	cursor: pointer;
 }
 
-.df-settings-h3 {
-	margin-top: 28px;
-	font-size: 15px;
-	font-weight: 700;
+#deckflows-settings .df-settings-check input[type=checkbox] {
+	width: 16px;
+	height: 16px;
+	margin: 0;
+	accent-color: var(--color-primary-element);
+	cursor: pointer;
 }
 
-.df-settings-field {
+#deckflows-settings .df-hint {
+	margin: 6px 0 0;
+	color: var(--color-text-maxcontrast);
+	font-size: 12px;
+}
+
+#deckflows-settings .df-settings-field {
 	display: block;
-	margin: 12px 0 6px;
+	margin: 14px 0 0;
 	max-width: 340px;
 }
 
-.df-settings-field > span {
+#deckflows-settings .df-settings-field > span {
 	display: block;
 	font-size: 12px;
 	font-weight: 600;
 	color: var(--color-text-maxcontrast);
-	margin-bottom: 4px;
+	margin-bottom: 5px;
 }
 
-.df-settings-field select,
-.df-settings-field input[type=number] {
+#deckflows-settings .df-settings-field select,
+#deckflows-settings .df-settings-field input[type=number] {
 	width: 100%;
 }
 
-.df-settings-actions {
+#deckflows-settings .df-settings-actions {
 	display: flex;
 	align-items: center;
 	gap: 12px;
-	margin-top: 24px;
+	margin: 14px 0 0;
+}
+
+#deckflows-settings .df-settings-save {
+	margin-top: 20px;
 }
