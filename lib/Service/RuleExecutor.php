@@ -35,6 +35,7 @@ class RuleExecutor {
 		private INotificationManager $notificationManager,
 		private IURLGenerator $urlGenerator,
 		private IMailer $mailer,
+		private LiveUpdateService $liveUpdates,
 		private LoggerInterface $logger,
 		private IL10N $l,
 	) {
@@ -54,6 +55,7 @@ class RuleExecutor {
 				$this->runMapper->log((int)$rule->getId(), $cardId, $actor, 'skipped', $this->l->t('Card is in the trash, rule skipped'));
 				return;
 			}
+			$previousBoardId = $this->stackMapper->findBoardId((int)$card->getStackId());
 
 			// Run the actions with the permissions of the user who created the rule
 			$ownerId = (string)$rule->getCreator();
@@ -83,6 +85,10 @@ class RuleExecutor {
 				$message = $errors === [] ? $this->l->t('Actions applied') : $this->l->t('Unknown error');
 			}
 			$this->runMapper->log((int)$rule->getId(), $cardId, $actor, $status, $message);
+
+			if ($status === 'ok') {
+				$this->liveUpdates->notifyCard($cardId, $previousBoardId !== null ? (int)$previousBoardId : null);
+			}
 		} catch (\Throwable $e) {
 			$this->logger->error('Deck Flows: failed to run rule "' . $rule->getTitle() . '": ' . $e->getMessage(), ['exception' => $e]);
 			$this->runMapper->log((int)$rule->getId(), $cardId, $actor, 'error', $e->getMessage());

@@ -183,7 +183,6 @@
 		"Settings saved": "Ayarlar kaydedildi",
 		"Could not save the settings": "Ayarlar kaydedilemedi",
 		"Only administrators can change the instance settings": "Kurulum ayarlarını yalnızca yöneticiler değiştirebilir",
-		"The check interval must be between 10 minutes and 30 days": "Kontrol aralığı 10 dakika ile 30 gün arasında olmalı",
 		"The history limit must be between 10 and 10000": "Geçmiş sınırı 10 ile 10000 arasında olmalı",
 		"Deck Flows": "Deck Flows",
 		"%daysd %dir %field (%state)": "%days gün %dir %field (%state)",
@@ -195,6 +194,7 @@
 		"any state": "herhangi durum",
 		"done only": "yalnızca tamamlanmış",
 		"pending only": "yalnızca bekleyen",
-		"Hide the icon for my account": "Simgeyi yalnızca hesabımda gizle"
+		"Hide the icon for my account": "Simgeyi yalnızca hesabımda gizle",
+		"The check interval must be between 5 minutes and 30 days": "Kontrol aralığı 5 dakika ile 30 gün arasında olmalı"
 	}
 }

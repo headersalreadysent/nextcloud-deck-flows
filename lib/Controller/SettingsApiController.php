@@ -63,8 +63,8 @@ class SettingsApiController extends Controller {
 			}
 			if ($checkIntervalMinutes !== null) {
 				$minutes = (int)$checkIntervalMinutes;
-				if ($minutes < 10 || $minutes > 43200) {
-					return new JSONResponse(['message' => 'The check interval must be between 10 minutes and 30 days'], 400);
+				if ($minutes < 5 || $minutes > 43200) {
+					return new JSONResponse(['message' => 'The check interval must be between 5 minutes and 30 days'], 400);
 				}
 				$this->config->setAppValue(Application::APP_ID, 'check_interval_minutes', (string)$minutes);
 			}

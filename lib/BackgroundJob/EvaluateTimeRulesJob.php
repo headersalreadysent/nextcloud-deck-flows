@@ -35,7 +35,7 @@ class EvaluateTimeRulesJob extends TimedJob {
 
 		$config ??= Server::get(IConfig::class);
 		$minutes = (int)$config->getAppValue(Application::APP_ID, 'check_interval_minutes', '60');
-		$this->setInterval(max(10, min(43200, $minutes)) * 60);
+		$this->setInterval(max(5, min(43200, $minutes)) * 60);
 	}
 
 	protected function run($argument): void {

@@ -29,7 +29,7 @@
 
 		<label class="df-settings-field"><span><?php p($l->t('Time-based rules check frequency')); ?></span>
 			<select id="df-set-interval">
-				<?php foreach ([10, 30, 60, 360, 1440] as $minutes): ?>
+				<?php foreach ([5, 10, 30, 60, 360, 1440] as $minutes): ?>
 					<option value="<?php p((string)$minutes); ?>" <?php p((int)$_['interval'] === $minutes ? 'selected' : ''); ?>>
 						<?php
 						if ($minutes < 60) {
