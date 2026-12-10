@@ -193,6 +193,25 @@
 	margin: 0;
 }
 
+/* Time condition row (time_elapsed trigger) */
+.df-timerow {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+
+.df-timerow select,
+.df-timerow input[type=number] {
+	width: auto;
+	max-width: none;
+}
+
+.df-timerow input[type=number] {
+	width: 5.5em;
+	padding: 6px;
+}
+
 /* Action rows */
 .df-action-row {
 	display: flex;

@@ -16,6 +16,12 @@ değiştiğinde kurallar otomatik çalışır.
 - Kart başka bir listeye (veya başka bir board'a) taşındığında
 - Kart arşivlendiğinde / arşivden çıkarıldığında
 - Kart güncellendiğinde (her değişiklik)
+- **Zaman bazlı:** kartın tamamlanma / son tarih / başlangıç / oluşturma /
+  güncelleme tarihinden N gün geçtiğinde (arka plan göreviyle her saat kontrol
+  edilir). Örnek: *"7 gündür tamamlanmış kartları arşivle"*, *"son tarihinden
+  7 gün geçmiş bekleyen kartlara 'gecikti' etiketi ekle"*. Kural, söz konusu
+  eşik aşıldığında kart başına **bir kez** çalışır (kart tekrar tamamlandığında
+  eşik yeniden oluşur ve kural tekrar çalışabilir).
 
 **Koşullar (filtreler)**
 
@@ -29,6 +35,7 @@ değiştiğinde kurallar otomatik çalışır.
 
 - Kartı başka bir listeye / board'a taşı
 - Kartı tamamlandı yap / tamamlanma işaretini kaldır
+- Kartı arşivle / arşivden çıkar
 - Etiket ekle / kaldır
 - Kullanıcı ata / atamasını kaldır
 - Nextcloud bildirimi gönder
@@ -92,6 +99,17 @@ sebep metniyle) gösterir. Ayrıca sunucuda elle tetikleyebilirsiniz:
 ```bash
 occ deckflows:run <ruleId> <cardId>
 ```
+
+Zaman bazlı kuralları cron sırası beklenmeden elle çalıştırabilirsiniz:
+
+```bash
+occ deckflows:time-rules            # tüm zaman kuralları
+occ deckflows:time-rules <ruleId>   # yalnızca bir kural
+```
+
+> Zaman bazlı kurallar `EvaluateTimeRulesJob` arka plan göreviyle her saat
+> kontrol edilir; sunucunuzda cron'un çalışıyor olması gerekir
+> (Nextcloud AIO'da varsayılan olarak 5 dakikada bir çalışır).
 
 ## Bilinen sınırlar
 

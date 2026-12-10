@@ -16,6 +16,8 @@ final class RuleDefinition {
 	public const TRIGGER_CARD_ARCHIVED = 'card_archived';
 	public const TRIGGER_CARD_UNARCHIVED = 'card_unarchived';
 	public const TRIGGER_CARD_UPDATED = 'card_updated';
+	// Time-based trigger, evaluated periodically (background job / occ)
+	public const TRIGGER_TIME_ELAPSED = 'time_elapsed';
 
 	/** @return list<string> */
 	public static function triggers(): array {
@@ -27,6 +29,7 @@ final class RuleDefinition {
 			self::TRIGGER_CARD_ARCHIVED,
 			self::TRIGGER_CARD_UNARCHIVED,
 			self::TRIGGER_CARD_UPDATED,
+			self::TRIGGER_TIME_ELAPSED,
 		];
 	}
 
@@ -38,6 +41,8 @@ final class RuleDefinition {
 	public const ACTION_REMOVE_LABEL = 'remove_label';
 	public const ACTION_ASSIGN_USER = 'assign_user';
 	public const ACTION_UNASSIGN_USER = 'unassign_user';
+	public const ACTION_ARCHIVE_CARD = 'archive_card';
+	public const ACTION_UNARCHIVE_CARD = 'unarchive_card';
 	public const ACTION_NOTIFY = 'notify';
 
 	/** @return list<string> */
@@ -46,6 +51,8 @@ final class RuleDefinition {
 			self::ACTION_MOVE_TO_STACK,
 			self::ACTION_MARK_DONE,
 			self::ACTION_MARK_UNDONE,
+			self::ACTION_ARCHIVE_CARD,
+			self::ACTION_UNARCHIVE_CARD,
 			self::ACTION_ADD_LABEL,
 			self::ACTION_REMOVE_LABEL,
 			self::ACTION_ASSIGN_USER,
@@ -53,6 +60,11 @@ final class RuleDefinition {
 			self::ACTION_NOTIFY,
 		];
 	}
+
+	// triggerConfig keys of the TRIGGER_TIME_ELAPSED trigger
+	public const TIME_FIELDS = ['done', 'due', 'start', 'created', 'updated'];
+	public const TIME_DIRECTIONS = ['after', 'before'];
+	public const TIME_DONE_STATES = ['any', 'done', 'undone'];
 
 	/**
 	 * Returns which keys are valid inside a trigger's conditions (triggerConfig).
@@ -66,6 +78,11 @@ final class RuleDefinition {
 			'stackIds' => 'array',   // source stacks the card is required to be in
 			'titleContains' => 'string',
 			'assignedTo' => 'string',
+			// time-based conditions (TRIGGER_TIME_ELAPSED only)
+			'timeField' => 'string',      // done|due|start|created|updated
+			'timeDirection' => 'string',  // after|before
+			'timeDays' => 'int',
+			'doneState' => 'string',      // any|done|undone
 		];
 	}
 }

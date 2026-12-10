@@ -7,6 +7,7 @@ namespace OCA\DeckFlows\AppInfo;
 use OCA\Deck\Event\CardCreatedEvent;
 use OCA\Deck\Event\CardUpdatedEvent;
 use OCA\DeckFlows\Command\RunRuleCommand;
+use OCA\DeckFlows\Command\RunTimeRulesCommand;
 use OCA\DeckFlows\Listener\CardEventListener;
 use OCA\DeckFlows\Notification\Notifier;
 use OCP\AppFramework\App;
@@ -32,6 +33,7 @@ class Application extends App implements IBootstrap {
 
 		$context->registerNotifierService(Notifier::class);
 		$context->registerCommand(RunRuleCommand::class);
+		$context->registerCommand(RunTimeRulesCommand::class);
 	}
 
 	public function boot(IBootContext $context): void {

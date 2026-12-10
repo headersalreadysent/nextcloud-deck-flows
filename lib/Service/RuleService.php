@@ -134,6 +134,9 @@ class RuleService {
 		if (!in_array($triggerType, RuleDefinition::triggers(), true)) {
 			throw new RuleException($this->l->t('Unknown trigger type'));
 		}
+		if ($triggerType === RuleDefinition::TRIGGER_TIME_ELAPSED && $boardId === 0) {
+			throw new RuleException($this->l->t('Time-based rules need a specific source board'));
+		}
 
 		$triggerConfig = $this->normalizeTriggerConfig($data['triggerConfig'] ?? [], $boardId, $ownerId);
 		$actions = $this->normalizeActions($data['actions'] ?? [], $boardId, $ownerId);
@@ -204,6 +207,29 @@ class RuleService {
 			throw new RuleException($this->l->t('Assignee condition: user not found'));
 		}
 		$result['assignedTo'] = $assignedTo;
+
+		// Time-based trigger settings (only used by triggerType=time_elapsed,
+		// stored for every rule so the config shape stays uniform)
+		$timeField = (string)($config['timeField'] ?? 'done');
+		if (!in_array($timeField, RuleDefinition::TIME_FIELDS, true)) {
+			throw new RuleException($this->l->t('Invalid date condition'));
+		}
+		$timeDirection = (string)($config['timeDirection'] ?? 'after');
+		if (!in_array($timeDirection, RuleDefinition::TIME_DIRECTIONS, true)) {
+			throw new RuleException($this->l->t('Invalid date direction'));
+		}
+		$timeDays = (int)($config['timeDays'] ?? 7);
+		if ($timeDays < 0 || $timeDays > 3650) {
+			throw new RuleException($this->l->t('The number of days must be between 0 and 3650'));
+		}
+		$doneState = (string)($config['doneState'] ?? 'any');
+		if (!in_array($doneState, RuleDefinition::TIME_DONE_STATES, true)) {
+			throw new RuleException($this->l->t('Invalid done-state condition'));
+		}
+		$result['timeField'] = $timeField;
+		$result['timeDirection'] = $timeDirection;
+		$result['timeDays'] = $timeDays;
+		$result['doneState'] = $doneState;
 
 		return $result;
 	}

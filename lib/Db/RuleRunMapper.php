@@ -55,6 +55,27 @@ class RuleRunMapper extends QBMapper {
 			->executeStatement();
 	}
 
+	/**
+	 * True when a successful run of the rule on the card already happened at
+	 * or after the given timestamp. Time-based rules use this to fire at most
+	 * once per occurrence (e.g. once per "done date + 7 days" moment).
+	 */
+	public function hasOkRunSince(int $ruleId, int $cardId, int $since): bool {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('id')
+			->from($this->getTableName())
+			->where($qb->expr()->eq('rule_id', $qb->createNamedParameter($ruleId, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('card_id', $qb->createNamedParameter($cardId, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('status', $qb->createNamedParameter('ok', IQueryBuilder::PARAM_STR)))
+			->andWhere($qb->expr()->gte('created_at', $qb->createNamedParameter($since, IQueryBuilder::PARAM_INT)))
+			->setMaxResults(1);
+		try {
+			return $qb->executeQuery()->fetch() !== false;
+		} catch (\Throwable $e) {
+			return false;
+		}
+	}
+
 	private function prune(int $ruleId): void {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('id')

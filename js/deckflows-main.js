@@ -40,18 +40,37 @@
 		card_archived: 'When a card is archived',
 		card_unarchived: 'When a card is un-archived',
 		card_updated: 'When a card is updated (any change)',
+		time_elapsed: 'When a number of days has passed since a card date (checked hourly)',
 	};
 
 	const ACTION_TEXTS = {
 		move_to_stack: 'Move card to another stack/board',
 		mark_done: 'Mark card as done',
 		mark_undone: 'Remove the done marker',
+		archive_card: 'Archive the card',
+		unarchive_card: 'Un-archive the card',
 		add_label: 'Add a label',
 		remove_label: 'Remove a label',
 		assign_user: 'Assign a user',
 		unassign_user: 'Un-assign a user',
 		notify: 'Send a notification',
 	};
+
+	// option maps for the time-based trigger (time_elapsed)
+	const TIME_FIELD_TEXTS = {
+		done: 'the done date',
+		due: 'the due date',
+		start: 'the start date',
+		created: 'the creation date',
+		updated: 'the last update',
+	};
+	const TIME_DIR_TEXTS = { after: 'after', before: 'before' };
+	const TIME_STATE_TEXTS = {
+		any: 'any card state',
+		done: 'only done cards',
+		undone: 'only not-done cards',
+	};
+	const TIME_DEFAULTS = { timeField: 'done', timeDirection: 'after', timeDays: 7, doneState: 'any' };
 
 	const triggerLabel = (type) => t(TRIGGER_TEXTS[type] || type);
 	const actionLabel = (type) => t(ACTION_TEXTS[type] || type);
@@ -199,6 +218,15 @@
 		let text = triggerLabel(rule.triggerType);
 		const parts = [];
 		const cfg = rule.triggerConfig || {};
+		if (rule.triggerType === 'time_elapsed') {
+			parts.push(t('%days day(s) %dir %field', {
+				days: cfg.timeDays ?? TIME_DEFAULTS.timeDays,
+				dir: t(TIME_DIR_TEXTS[cfg.timeDirection] || TIME_DIR_TEXTS.after),
+				field: t(TIME_FIELD_TEXTS[cfg.timeField] || TIME_FIELD_TEXTS.done),
+			}));
+			const st = TIME_STATE_TEXTS[cfg.doneState] ? cfg.doneState : 'any';
+			parts.push(t('state: %state', { state: t(TIME_STATE_TEXTS[st]) }));
+		}
 		(cfg.stackIds || []).forEach((sid) => parts.push(t('stack: %stack', { stack: stackTitle(rule.boardId, sid) })));
 		(cfg.labelIds || []).forEach((lid) => {
 			const meta = state.meta[rule.boardId];
@@ -350,7 +378,7 @@
 			title: '',
 			boardId: state.boards.length ? state.boards[0].id : 0,
 			triggerType: 'card_done',
-			triggerConfig: { stackIds: [], labelIds: [], titleContains: '', assignedTo: '' },
+			triggerConfig: Object.assign({ stackIds: [], labelIds: [], titleContains: '', assignedTo: '' }, TIME_DEFAULTS),
 			actions: [{ type: 'move_to_stack', destBoardId: null, stackId: null }],
 			enabled: true,
 		};
@@ -364,7 +392,7 @@
 				title: rule.title,
 				boardId: rule.boardId,
 				triggerType: rule.triggerType,
-				triggerConfig: Object.assign({ stackIds: [], labelIds: [], titleContains: '', assignedTo: '' }, rule.triggerConfig || {}),
+				triggerConfig: Object.assign({ stackIds: [], labelIds: [], titleContains: '', assignedTo: '' }, TIME_DEFAULTS, rule.triggerConfig || {}),
 				// guess the destination board for move actions
 				actions: (rule.actions || []).map((a) => {
 					const copy = Object.assign({}, a);
@@ -412,6 +440,7 @@
 		}
 
 		let triggerOptions = Object.keys(TRIGGER_TEXTS)
+			.filter((k) => d.boardId !== 0 || k !== 'time_elapsed')
 			.map((k) => '<option value="' + k + '" ' + (k === d.triggerType ? 'selected' : '') + '>' + esc(triggerLabel(k)) + '</option>')
 			.join('');
 
@@ -425,6 +454,27 @@
 
 		html += '<div class="df-section"><h3>' + esc(t('WHEN…')) + '</h3>'
 			+ '<label class="df-field"><span>' + esc(t('Trigger')) + '</span><select id="df-f-trigger">' + triggerOptions + '</select></label>';
+
+		if (d.triggerType === 'time_elapsed') {
+			const tc = Object.assign({}, TIME_DEFAULTS, d.triggerConfig);
+			html += '<div class="df-field"><span>' + esc(t('Time condition')) + '</span>'
+				+ '<div class="df-timerow">'
+				+ '<span>' + esc(t('When')) + '</span>'
+				+ '<input type="number" id="df-f-timedays" min="0" max="3650" step="1" value="' + esc(String(tc.timeDays)) + '">'
+				+ '<span>' + esc(t('day(s)')) + '</span>'
+				+ '<select id="df-f-timedirection">'
+				+ Object.keys(TIME_DIR_TEXTS).map((k) => '<option value="' + k + '" ' + (k === tc.timeDirection ? 'selected' : '') + '>' + esc(t(TIME_DIR_TEXTS[k])) + '</option>').join('')
+				+ '</select>'
+				+ '<select id="df-f-timefield">'
+				+ Object.keys(TIME_FIELD_TEXTS).map((k) => '<option value="' + k + '" ' + (k === tc.timeField ? 'selected' : '') + '>' + esc(t(TIME_FIELD_TEXTS[k])) + '</option>').join('')
+				+ '</select>'
+				+ '</div></div>'
+				+ '<label class="df-field"><span>' + esc(t('Card state')) + '</span>'
+				+ '<select id="df-f-donestate">'
+				+ Object.keys(TIME_STATE_TEXTS).map((k) => '<option value="' + k + '" ' + (k === tc.doneState ? 'selected' : '') + '>' + esc(t(TIME_STATE_TEXTS[k])) + '</option>').join('')
+				+ '</select></label>'
+				+ '<p class="df-hint">' + esc(t('Time rules are checked once an hour by a background job. Example: 7 day(s) after the done date → archive the card.')) + '</p>';
+		}
 
 		if (d.boardId) {
 			const stacks = meta.stacks || [];
@@ -649,6 +699,10 @@
 			d.boardId = parseInt(ev.target.value, 10);
 			d.triggerConfig.stackIds = [];
 			d.triggerConfig.labelIds = [];
+			if (!d.boardId && d.triggerType === 'time_elapsed') {
+				// time-based rules need a specific board
+				d.triggerType = 'card_done';
+			}
 			if (d.boardId) {
 				await ensureMeta(d.boardId).catch(() => null);
 			}
@@ -657,7 +711,28 @@
 
 		$('#df-f-trigger').addEventListener('change', (ev) => {
 			d.triggerType = ev.target.value;
+			renderBuilder();
 		});
+
+		// time-based trigger settings
+		const timeDaysInput = document.getElementById('df-f-timedays');
+		if (timeDaysInput) {
+			timeDaysInput.addEventListener('input', (ev) => {
+				d.triggerConfig.timeDays = Math.min(3650, Math.max(0, parseInt(ev.target.value, 10) || 0));
+			});
+		}
+		const timeDirSel = document.getElementById('df-f-timedirection');
+		if (timeDirSel) {
+			timeDirSel.addEventListener('change', (ev) => { d.triggerConfig.timeDirection = ev.target.value; });
+		}
+		const timeFieldSel = document.getElementById('df-f-timefield');
+		if (timeFieldSel) {
+			timeFieldSel.addEventListener('change', (ev) => { d.triggerConfig.timeField = ev.target.value; });
+		}
+		const doneStateSel = document.getElementById('df-f-donestate');
+		if (doneStateSel) {
+			doneStateSel.addEventListener('change', (ev) => { d.triggerConfig.doneState = ev.target.value; });
+		}
 
 		document.querySelectorAll('.df-cfg-stack').forEach((cb) => {
 			cb.addEventListener('change', () => {
@@ -732,12 +807,17 @@
 					title: d.title.trim(),
 					boardId: d.boardId,
 					triggerType: d.triggerType,
-					triggerConfig: {
+					triggerConfig: Object.assign({
 						stackIds: d.triggerConfig.stackIds,
 						labelIds: d.triggerConfig.labelIds,
 						titleContains: d.triggerConfig.titleContains.trim(),
 						assignedTo: d.triggerConfig.assignedTo || '',
-					},
+					}, TIME_DEFAULTS, {
+						timeField: d.triggerConfig.timeField,
+						timeDirection: d.triggerConfig.timeDirection,
+						timeDays: d.triggerConfig.timeDays,
+						doneState: d.triggerConfig.doneState,
+					}),
 					actions: cleanActions,
 					enabled: d.enabled,
 				};

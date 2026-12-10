@@ -11,9 +11,12 @@
 Example: "When a card on board X is marked DONE, move it to the 'Completed' board."
 
 - Triggers: card done / un-done / created / moved / archived / unarchived / updated
+- Time-based triggers: when N days have passed after/before the done, due,
+  start, creation or update date (checked hourly, e.g. "archive cards that
+  have been done for 7 days", "add 'overdue' label 7 days after the due date")
 - Conditions: source board, stack and label filters, title text matching
 - Actions: move card to another stack/board, mark done, remove done marker,
-  add/remove label, assign/unassign user, send notification
+  archive / un-archive, add/remove label, assign/unassign user, send notification
 - Rules are defined by board owners (users with manage permission); administrators
   can define global rules covering all boards.
 - Actions run in the background under the identity of the user who created the rule,
@@ -24,13 +27,16 @@ Example: "When a card on board X is marked DONE, move it to the 'Completed' boar
 Örnek: "X board'undaki bir kart TAMAMLANDI olarak işaretlendiğinde, kartı 'Tamamlanan' board'una taşı."
 
 - Tetikleyiciler: kart tamamlandı / tamamlanma kaldırıldı / oluşturuldu / taşındı / arşivlendi / arşivden çıkarıldı / güncellendi
+- Zaman bazlı tetikleyici: tamamlanma, son tarih, başlangıç, oluşturma veya güncelleme
+  tarihinden N gün geçtikten sonra (her saat kontrol edilir; ör. "7 gündür tamamlanmış
+  kartları arşivle", "son tarihten 7 gün geçmiş bekleyen kartlara 'gecikti' etiketi ekle")
 - Koşullar: kaynak board, liste ve etiket filtreleri, başlıkta geçen metin
 - Eylemler: kartı başka listeye/boarda taşı, tamamlandı yap, tamamlanma işaretini kaldır,
-  etiket ekle/kaldır, kullanıcı ata/kaldır, bildirim gönder
+  arşivle / arşivden çıkar, etiket ekle/kaldır, kullanıcı ata/kaldır, bildirim gönder
 - Kuralları board sahipleri (yönetim izni olanlar) tanımlar; yöneticiler tüm boardlar için global kural tanımlayabilir.
 - Eylemler, kuralı tanımlayan kişinin kimliğiyle arka planda çalıştırılır ve çalışma geçmişi arayüzde görüntülenebilir.
 ]]></description>
-	<version>1.0.5</version>
+	<version>1.1.0</version>
 	<licence>agpl</licence>
 	<author mail="headersalreadysent@users.noreply.github.com" homepage="https://github.com/headersalreadysent/nextcloud-deck-flows">headersalreadysent</author>
 	<namespace>DeckFlows</namespace>
@@ -43,6 +49,9 @@ Example: "When a card on board X is marked DONE, move it to the 'Completed' boar
 		<php min-version="8.2"/>
 		<nextcloud min-version="31" max-version="34"/>
 	</dependencies>
+	<background-jobs>
+		<job>OCA\DeckFlows\BackgroundJob\EvaluateTimeRulesJob</job>
+	</background-jobs>
 	<navigations>
 		<navigation>
 			<name>Deck Flows</name>

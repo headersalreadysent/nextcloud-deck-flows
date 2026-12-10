@@ -126,6 +126,24 @@ class RuleExecutor {
 				$this->cardService->undone($cardId);
 				return $this->l->t('done marker removed');
 
+			case 'archive_card': {
+				$card = $this->cardMapper->find($cardId);
+				if ((bool)$card->getArchived()) {
+					return $this->l->t('skipped (card is already archived)');
+				}
+				$this->cardService->archive($cardId);
+				return $this->l->t('card archived');
+			}
+
+			case 'unarchive_card': {
+				$card = $this->cardMapper->find($cardId);
+				if (!(bool)$card->getArchived()) {
+					return $this->l->t('skipped (card is not archived)');
+				}
+				$this->cardService->unarchive($cardId);
+				return $this->l->t('card un-archived');
+			}
+
 			case 'add_label': {
 				$labelId = (int)($action['labelId'] ?? 0);
 				if ($labelId <= 0) {
