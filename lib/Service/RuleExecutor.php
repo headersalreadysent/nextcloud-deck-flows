@@ -13,7 +13,7 @@ use OCA\DeckFlows\Db\Rule;
 use OCA\DeckFlows\Db\RuleRunMapper;
 use OCA\DeckFlows\Listener\CardEventListener;
 use OCP\IL10N;
-use OCP\IMailer;
+use OCP\Mail\IMailer;
 use OCP\IURLGenerator;
 use OCP\IUserManager;
 use OCP\Notification\IManager as INotificationManager;
