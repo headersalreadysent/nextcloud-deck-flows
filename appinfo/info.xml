@@ -37,7 +37,7 @@ Example: "When a card on board X is marked DONE, move it to the 'Completed' boar
 - Kuralları board sahipleri (yönetim izni olanlar) tanımlar; yöneticiler tüm boardlar için global kural tanımlayabilir.
 - Eylemler, kuralı tanımlayan kişinin kimliğiyle arka planda çalıştırılır ve çalışma geçmişi arayüzde görüntülenebilir.
 ]]></description>
-	<version>1.3.10</version>
+	<version>1.3.11</version>
 	<licence>agpl</licence>
 	<author mail="headersalreadysent@users.noreply.github.com" homepage="https://github.com/headersalreadysent/nextcloud-deck-flows">headersalreadysent</author>
 	<namespace>DeckFlows</namespace>
@@ -62,12 +62,4 @@ Example: "When a card on board X is marked DONE, move it to the 'Completed' boar
 		<personal>OCA\DeckFlows\Settings\Personal</personal>
 		<personal-section>OCA\DeckFlows\Settings\PersonalSection</personal-section>
 	</settings>
-	<navigations>
-		<navigation>
-			<name>Deck Flows</name>
-			<route>deckflows.page.index</route>
-			<icon>route.svg</icon>
-			<order>23</order>
-		</navigation>
-	</navigations>
 </info>
