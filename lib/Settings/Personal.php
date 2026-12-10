@@ -37,7 +37,7 @@ class Personal implements ISettings {
 		return 'deckflows';
 	}
 
-	public function getTemplate(): Template {
+	public function getForm(): Template {
 		Util::addScript(Application::APP_ID, 'deckflows-settings');
 		Util::addStyle(Application::APP_ID, 'settings');
 		// so OC.L10N.translate() works in deckflows-settings.js
