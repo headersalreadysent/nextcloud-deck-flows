@@ -63,10 +63,10 @@ docker exec "$CONTAINER" rm -rf "/var/www/html/custom_apps/$APP"
 docker cp "$SRC" "$CONTAINER:/var/www/html/custom_apps/$APP"
 docker exec "$CONTAINER" chown -R "$NC_UID:0" "/var/www/html/custom_apps/$APP"
 
-echo ">> Recording installed_version (asset cache-busting)..."
-docker exec --user www-data "$CONTAINER" \
-  php occ config:app:set "$APP" installed_version --value="$VERSION" >/dev/null 2>&1 \
-  || echo "   (occ version-set skipped - run it manually if the UI still looks stale)"
+echo ">> Re-registering app (forces Nextcloud to re-read info.xml -> refreshes nav icon & version)..."
+docker exec --user www-data "$CONTAINER" php occ app:disable "$APP" >/dev/null 2>&1 || true
+docker exec --user www-data "$CONTAINER" php occ app:enable  "$APP" >/dev/null 2>&1 \
+  || echo "   (enable failed - run 'occ app:enable $APP' manually and check logs)"
 
 if [ "$RESTART" -eq 1 ]; then
   echo ">> Restarting $CONTAINER..."
