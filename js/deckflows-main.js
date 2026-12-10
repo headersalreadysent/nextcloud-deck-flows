@@ -306,7 +306,7 @@
 			return;
 		}
 
-		let html = '<table class="df-table"><thead><tr>'
+		let html = '<table class="df-table df-rules-table"><thead><tr>'
 			+ '<th title="' + esc(t('Enabled')) + '">' + esc(t('Active')) + '</th><th>' + esc(t('Rule name')) + '</th><th>' + esc(t('Source board')) + '</th>'
 			+ '<th>' + esc(t('When…')) + '</th><th>' + esc(t('Then…')) + '</th><th></th></tr></thead><tbody>';
 
@@ -874,7 +874,7 @@
 			if (!runs || !runs.length) {
 				dlg.innerHTML = '<h2>' + esc(title) + '</h2><p class="df-hint">' + esc(t('This rule has not run yet.')) + '</p>' + closeBtn;
 			} else {
-				let html = '<h2>' + esc(title) + '</h2><table class="df-table"><thead><tr>'
+				let html = '<h2>' + esc(title) + '</h2><table class="df-table df-runs-table"><thead><tr>'
 					+ '<th>' + esc(t('Time')) + '</th><th>' + esc(t('Status')) + '</th><th>' + esc(t('Card')) + '</th><th>' + esc(t('Actor')) + '</th><th>' + esc(t('Result')) + '</th></tr></thead><tbody>';
 				runs.forEach((run) => {
 					const dt = new Date(run.createdAt * 1000);

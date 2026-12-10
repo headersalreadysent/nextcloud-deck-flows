@@ -65,6 +65,8 @@
 	padding: 10px 12px;
 	border-bottom: 1px solid var(--color-border);
 	vertical-align: top;
+	overflow-wrap: anywhere;
+	word-break: break-word;
 }
 
 .df-table th {
@@ -73,6 +75,37 @@
 	font-size: 12px;
 	white-space: nowrap;
 }
+
+/* Rule list: fixed layout so the long WHEN/THEN summaries wrap inside the
+   table instead of pushing it past the viewport; compact columns keep their
+   natural size, the remaining width is split by WHEN (2) and THEN (1.5). */
+.df-rules-table {
+	table-layout: fixed;
+	width: calc(100% - 30px);
+}
+
+.df-rules-table th {
+	white-space: normal;
+}
+
+.df-rules-table th:nth-child(1) { width: 60px; }
+.df-rules-table th:nth-child(2) { width: 16%; }
+.df-rules-table th:nth-child(3) { width: 12%; }
+.df-rules-table th:nth-child(4) { width: 32%; }
+.df-rules-table th:nth-child(5) { width: 24%; }
+.df-rules-table th:nth-child(6) { width: 260px; }
+
+/* Run history inside the dialog: the result message wraps instead of
+   stretching the dialog table */
+.df-runs-table {
+	table-layout: fixed;
+	width: calc(100% - 30px);
+}
+
+.df-runs-table th:nth-child(1) { width: 24%; }
+.df-runs-table th:nth-child(2) { width: 12%; }
+.df-runs-table th:nth-child(3) { width: 8%; }
+.df-runs-table th:nth-child(4) { width: 14%; }
 
 .df-title-cell {
 	font-weight: bold;
