@@ -102,15 +102,19 @@ Her kuralın arayüzdeki **Geçmiş** düğmesi son 50 çalıştırmayı (başar
 sebep metniyle) gösterir. Ayrıca sunucuda elle tetikleyebilirsiniz:
 
 ```bash
-occ deckflows:run <ruleId> <cardId>
+occ deckflows:doctor                 # genel sağlık raporu (salt okunur)
+occ deckflows:time-rules --dry-run   # her kart için neden tetiklendiğini/tetiklenmediğini anlatır
+occ deckflows:time-rules             # tüm zaman kurallarını şimdi çalıştırır
+occ deckflows:time-rules <ruleId>    # yalnızca bir kural
+occ deckflows:run <ruleId> <cardId>  # olay bazlı kuralı elle tetikler
 ```
 
-Zaman bazlı kuralları cron sırası beklenmeden elle çalıştırabilirsiniz:
-
-```bash
-occ deckflows:time-rules            # tüm zaman kuralları
-occ deckflows:time-rules <ruleId>   # yalnızca bir kural
-```
+`doctor` komutu dosya/kurulu sürüm uyumunu, Deck'in yüklü olup olmadığını,
+kural sayılarını, arka plan görevinin kayıtlı olup olmadığını ve son çalışma
+zamanını, son çalışma geçmişini ve SMTP ayarını tek ekranda gösterir.
+`--dry-run` hiçbir eylemi uygulamaz; her zaman kuralı için kart kart şunu
+yazar: eşik tarihi henüz gelmedi mi, kartın ilgili tarihi boş mu, koşullar
+(etiket/liste/durum) uyuşmuyor mu, yoksa kural bu oluşum için zaten çalıştı mı.
 
 > Zaman bazlı kurallar `EvaluateTimeRulesJob` arka plan göreviyle her saat
 > kontrol edilir; sunucunuzda cron'un çalışıyor olması gerekir

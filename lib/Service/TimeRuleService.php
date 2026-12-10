@@ -70,23 +70,7 @@ class TimeRuleService {
 			return 0;
 		}
 
-		// Un-archive rules inspect the archived cards, all others the active ones
-		$inspectArchived = false;
-		foreach ($rule->getActionsArray() as $action) {
-			if (($action['type'] ?? '') === RuleDefinition::ACTION_UNARCHIVE_CARD) {
-				$inspectArchived = true;
-				break;
-			}
-		}
-
-		$cards = [];
-		if ($inspectArchived) {
-			foreach ($this->stackMapper->findAll($boardId) as $stack) {
-				$cards = array_merge($cards, $this->cardMapper->findAllArchived((int)$stack->getId()));
-			}
-		} else {
-			$cards = $this->cardMapper->findAllByBoardId($boardId);
-		}
+		$cards = $this->cardsFor($rule);
 
 		$ruleId = (int)$rule->getId();
 		$triggered = 0;
@@ -112,5 +96,107 @@ class TimeRuleService {
 			$triggered++;
 		}
 		return $triggered;
+	}
+
+	/** Cards inspected for a rule (archived cards only for un-archive rules) */
+	private function cardsFor(Rule $rule): array {
+		$boardId = (int)$rule->getBoardId();
+		$inspectArchived = false;
+		foreach ($rule->getActionsArray() as $action) {
+			if (($action['type'] ?? '') === RuleDefinition::ACTION_UNARCHIVE_CARD) {
+				$inspectArchived = true;
+				break;
+			}
+		}
+
+		$cards = [];
+		if ($inspectArchived) {
+			foreach ($this->stackMapper->findAll($boardId) as $stack) {
+				$cards = array_merge($cards, $this->cardMapper->findAllArchived((int)$stack->getId()));
+			}
+		} else {
+			$cards = $this->cardMapper->findAllByBoardId($boardId);
+		}
+		return $cards;
+	}
+
+	/**
+	 * Explain, without executing anything, why a time-based rule would or
+	 * would not fire right now. Used by occ deckflows:time-rules --dry-run.
+	 *
+	 * @return array{id: int, title: string, enabled: bool, boardId: int, cards: int, wouldFire: int, alreadyRan: int, reasons: array<string, int>, samples: list<array{id: int, title: string, verdict: string, reason: string}>}
+	 */
+	public function explainRule(Rule $rule): array {
+		$boardId = (int)$rule->getBoardId();
+		$result = [
+			'id' => (int)$rule->getId(),
+			'title' => $rule->getTitle(),
+			'enabled' => $rule->getEnabled(),
+			'boardId' => $boardId,
+			'cards' => 0,
+			'wouldFire' => 0,
+			'alreadyRan' => 0,
+			'reasons' => [],
+			'samples' => [],
+		];
+
+		if (!$result['enabled']) {
+			$result['reasons']['rule is disabled'] = 1;
+			return $result;
+		}
+		if ($boardId <= 0) {
+			$result['reasons']['rule has no source board'] = 1;
+			return $result;
+		}
+
+		$ruleId = (int)$rule->getId();
+		foreach ($this->cardsFor($rule) as $card) {
+			$result['cards']++;
+			$cardId = (int)$card->getId();
+			if ((int)$card->getDeletedAt() > 0) {
+				$result['reasons']['card is deleted'] = ($result['reasons']['card is deleted'] ?? 0) + 1;
+				continue;
+			}
+
+			$explain = $this->matcher->explainTime($rule, $card);
+			if (!$explain['ok']) {
+				$reason = $explain['reason'];
+				$result['reasons'][$reason] = ($result['reasons'][$reason] ?? 0) + 1;
+				if (count($result['samples']) < 8) {
+					$result['samples'][] = ['id' => $cardId, 'title' => $card->getTitle(), 'verdict' => 'NO', 'reason' => $reason];
+				}
+				continue;
+			}
+
+			if ($this->runMapper->hasOkRunSince($ruleId, $cardId, $explain['at'])) {
+				$result['alreadyRan']++;
+				$reason = 'already ran for this occurrence';
+				$result['reasons'][$reason] = ($result['reasons'][$reason] ?? 0) + 1;
+				$verdict = 'DONE';
+			} else {
+				$result['wouldFire']++;
+				$verdict = 'WOULD FIRE';
+			}
+			if (count($result['samples']) < 8) {
+				$result['samples'][] = ['id' => $cardId, 'title' => $card->getTitle(), 'verdict' => $verdict, 'reason' => $explain['reason']];
+			}
+		}
+		return $result;
+	}
+
+	/** @return list<array{id: int, title: string, enabled: bool, boardId: int, cards: int, wouldFire: int, alreadyRan: int, reasons: array<string, int>, samples: list<array{id: int, title: string, verdict: string, reason: string}>}> */
+	public function explainAll(): array {
+		$out = [];
+		foreach ($this->ruleMapper->findAllRules() as $rule) {
+			if ($rule->getTriggerType() !== RuleDefinition::TRIGGER_TIME_ELAPSED) {
+				continue;
+			}
+			$out[] = $this->explainRule($rule);
+		}
+		return $out;
+	}
+
+	public function explainById(int $ruleId): array {
+		return $this->explainRule($this->ruleMapper->find($ruleId));
 	}
 }

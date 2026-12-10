@@ -6,6 +6,7 @@ namespace OCA\DeckFlows\AppInfo;
 
 use OCA\Deck\Event\CardCreatedEvent;
 use OCA\Deck\Event\CardUpdatedEvent;
+use OCA\DeckFlows\Command\DoctorCommand;
 use OCA\DeckFlows\Command\RunRuleCommand;
 use OCA\DeckFlows\Command\RunTimeRulesCommand;
 use OCA\DeckFlows\Listener\CardEventListener;
@@ -36,6 +37,7 @@ class Application extends App implements IBootstrap {
 		$context->registerNotifierService(Notifier::class);
 		$context->registerCommand(RunRuleCommand::class);
 		$context->registerCommand(RunTimeRulesCommand::class);
+		$context->registerCommand(DoctorCommand::class);
 
 		// per-user "hide the top menu icon" preference (personal settings)
 		$context->registerEventListener(BeforeTemplateRenderedEvent::class, HeaderNavStyleListener::class);

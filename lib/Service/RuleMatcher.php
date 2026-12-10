@@ -74,18 +74,29 @@ class RuleMatcher {
 	 *                             (used to run at most once per occurrence)
 	 */
 	public function matchesTime(Rule $rule, Card $card): ?array {
+		$explain = $this->explainTime($rule, $card);
+		return $explain['ok'] ? ['at' => $explain['at']] : null;
+	}
+
+	/**
+	 * Same decision as matchesTime(), but with the reason for a rejection.
+	 * Used by the diagnostic commands.
+	 *
+	 * @return array{ok: bool, reason: string, at?: int}
+	 */
+	public function explainTime(Rule $rule, Card $card): array {
 		if (!$this->matches($rule, $card, null)) {
-			return null;
+			return ['ok' => false, 'reason' => 'stack/label/title/assignee conditions do not match'];
 		}
 		$config = $rule->getTriggerConfigArray();
 
 		$doneAt = $this->toTimestamp($card->getDone());
 		$state = (string)($config['doneState'] ?? 'any');
 		if ($state === 'done' && $doneAt === 0) {
-			return null;
+			return ['ok' => false, 'reason' => 'card is not marked done (rule wants done cards)'];
 		}
 		if ($state === 'undone' && $doneAt > 0) {
-			return null;
+			return ['ok' => false, 'reason' => 'card is marked done (rule wants pending cards)'];
 		}
 
 		$field = (string)($config['timeField'] ?? 'done');
@@ -100,8 +111,7 @@ class RuleMatcher {
 			default => (int)$card->getLastModified(),
 		};
 		if ($reference <= 0) {
-			// The card has no such date (e.g. no due date set)
-			return null;
+			return ['ok' => false, 'reason' => 'no ' . $field . ' date set on the card'];
 		}
 
 		$offset = max(0, (int)($config['timeDays'] ?? 7)) * 86400;
@@ -109,9 +119,9 @@ class RuleMatcher {
 		$at = ($direction === 'before') ? $reference - $offset : $reference + $offset;
 
 		if (time() < $at) {
-			return null;
+			return ['ok' => false, 'reason' => 'threshold ' . gmdate('Y-m-d H:i', $at) . ' not reached yet'];
 		}
-		return ['at' => $at];
+		return ['ok' => true, 'reason' => 'threshold ' . gmdate('Y-m-d H:i', $at) . ' reached', 'at' => $at];
 	}
 
 	private function toTimestamp(mixed $value): int {
