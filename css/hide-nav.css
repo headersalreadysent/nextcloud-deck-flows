@@ -1,0 +1,10 @@
+/*
+ * Hidden top-menu entry: enabled per user via
+ * Settings → Personal settings → Deck Flows → "Hide the Deck Flows icon".
+ * Injected by HeaderNavStyleListener on every page load; the app remains
+ * reachable through the settings page link and its direct URL.
+ */
+#header #link-deckflows,
+#header a[href*="/apps/deckflows"] {
+	display: none !important;
+}

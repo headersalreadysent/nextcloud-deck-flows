@@ -14,5 +14,8 @@ return [
 
 		['name' => 'lookup_api#boardUsers', 'url' => '/api/v1/boards/{boardId}/users', 'verb' => 'GET'],
 		['name' => 'lookup_api#users', 'url' => '/api/v1/users', 'verb' => 'GET'],
+
+		['name' => 'settings_api#index', 'url' => '/api/v1/settings', 'verb' => 'GET'],
+		['name' => 'settings_api#update', 'url' => '/api/v1/settings', 'verb' => 'PUT'],
 	],
 ];

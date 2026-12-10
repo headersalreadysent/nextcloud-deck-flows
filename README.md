@@ -45,6 +45,10 @@ değiştiğinde kurallar otomatik çalışır.
 
 - Üst menüde **Deck Flows** sayfasından kural listesi, kurucu sihirbazı,
   etkin/pasif anahtarı ve kural başına **çalışma geçmişi**
+- **Ayarlar → Kişisel ayarlar → Deck Flows**: üst menüdeki simgeyi kullanıcıya
+  özel olarak gizleme (simge gizlenince kural yöneticisine bu sayfadaki
+  bağlantıyla ulaşılır) ve yöneticiler için kurulum genelinde **zaman kuralı
+  kontrol sıklığı** ile **kural başına tutulacak geçmiş kaydı sayısı**
 - Kuralları board sahipleri (board'da *yönetim* izni olanlar) tanımlar;
   Nextcloud yöneticileri tüm boardları kapsayan global kural tanımlayabilir
 - Eylemler, **kuralı tanımlayan kişinin kimliğiyle** yürütülür

@@ -4,17 +4,24 @@ declare(strict_types=1);
 
 namespace OCA\DeckFlows\Db;
 
+use OCA\DeckFlows\AppInfo\Application;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCP\IConfig;
 use OCP\IDBConnection;
 
 /** @template-extends QBMapper<RuleRun> */
 class RuleRunMapper extends QBMapper {
-	/** Maximum number of run records kept per rule */
-	private const MAX_RUNS_PER_RULE = 200;
-
-	public function __construct(IDBConnection $db) {
+	public function __construct(
+		IDBConnection $db,
+		private IConfig $config,
+	) {
 		parent::__construct($db, 'deck_flows_runs', RuleRun::class);
+	}
+
+	/** Maximum number of run records kept per rule (admin-configurable) */
+	private function maxRunsPerRule(): int {
+		return max(10, min(10000, (int)$this->config->getAppValue(Application::APP_ID, 'history_limit', '200')));
 	}
 
 	public function log(int $ruleId, int $cardId, string $actor, string $status, string $message): void {
@@ -83,7 +90,7 @@ class RuleRunMapper extends QBMapper {
 			->where($qb->expr()->eq('rule_id', $qb->createNamedParameter($ruleId, IQueryBuilder::PARAM_INT)))
 			->orderBy('id', 'DESC')
 			->setMaxResults(1)
-			->setFirstResult(self::MAX_RUNS_PER_RULE - 1);
+			->setFirstResult($this->maxRunsPerRule() - 1);
 		try {
 			$row = $qb->executeQuery()->fetch();
 			if (is_array($row) && isset($row['id'])) {

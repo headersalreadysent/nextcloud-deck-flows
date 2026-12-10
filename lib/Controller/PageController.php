@@ -46,8 +46,9 @@ class PageController extends Controller {
 
 	/**
 	 * Read the app translations for the current user's language from the
-	 * bundled l10n/<lang>.json files. Returns an empty array for English
-	 * (the source language), so the UI falls back to the source strings.
+	 * bundled l10n/<lang>.json files (standard Nextcloud format: an object
+	 * with a "translations" map). Returns an empty array for English (the
+	 * source language), so the UI falls back to the source strings.
 	 *
 	 * @return array<string, string>
 	 */
@@ -60,6 +61,9 @@ class PageController extends Controller {
 		$decoded = json_decode((string)file_get_contents($file), true);
 		if (!is_array($decoded)) {
 			return [];
+		}
+		if (isset($decoded['translations']) && is_array($decoded['translations'])) {
+			$decoded = $decoded['translations'];
 		}
 		return array_filter($decoded, 'is_string');
 	}
