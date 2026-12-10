@@ -73,6 +73,17 @@
 	};
 	const TIME_DEFAULTS = { timeField: 'done', timeDirection: 'after', timeDays: 7, doneState: 'any' };
 
+	// compact labels for the rule list; the long sentences above are kept
+	// for the rule builder where there is room to explain them
+	const TIME_FIELD_SHORT = {
+		done: 'done date',
+		due: 'due date',
+		start: 'start date',
+		created: 'creation',
+		updated: 'last update',
+	};
+	const TIME_STATE_SHORT = { any: 'any state', done: 'done only', undone: 'pending only' };
+
 	const triggerLabel = (type) => t(TRIGGER_TEXTS[type] || type);
 	const actionLabel = (type) => t(ACTION_TEXTS[type] || type);
 
@@ -90,6 +101,13 @@
 	const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
 		'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 	}[c]));
+
+	/** Table cells: short visible text, full text available on hover */
+	const clamp = (s, max) => {
+		const str = String(s ?? '');
+		return str.length > max ? str.slice(0, max) + '…' : str;
+	};
+	const titleFor = (s) => ' title="' + esc(s) + '"';
 
 	const url = (p) => (typeof OC !== 'undefined' && OC.generateUrl)
 		? OC.generateUrl('/apps/deckflows' + p)
@@ -220,13 +238,18 @@
 		const parts = [];
 		const cfg = rule.triggerConfig || {};
 		if (rule.triggerType === 'time_elapsed') {
-			parts.push(t('%days day(s) %dir %field', {
-				days: cfg.timeDays ?? TIME_DEFAULTS.timeDays,
-				dir: t(TIME_DIR_TEXTS[cfg.timeDirection] || TIME_DIR_TEXTS.after),
-				field: t(TIME_FIELD_TEXTS[cfg.timeField] || TIME_FIELD_TEXTS.done),
-			}));
-			const st = TIME_STATE_TEXTS[cfg.doneState] ? cfg.doneState : 'any';
-			parts.push(t('state: %state', { state: t(TIME_STATE_TEXTS[st]) }));
+			// compact form for the list ("7d after creation (pending only)");
+			// the builder still uses the full explanatory sentence
+			const days = cfg.timeDays ?? TIME_DEFAULTS.timeDays;
+			const fieldKey = cfg.timeField in TIME_FIELD_SHORT ? cfg.timeField : 'done';
+			const dirKey = cfg.timeDirection === 'before' ? 'before' : 'after';
+			const stateKey = cfg.doneState in TIME_STATE_SHORT ? cfg.doneState : 'any';
+			text = t('%daysd %dir %field (%state)', {
+				days,
+				dir: t(dirKey),
+				field: t(TIME_FIELD_SHORT[fieldKey]),
+				state: t(TIME_STATE_SHORT[stateKey]),
+			});
 		}
 		(cfg.stackIds || []).forEach((sid) => parts.push(t('stack: %stack', { stack: stackTitle(rule.boardId, sid) })));
 		(cfg.labelIds || []).forEach((lid) => {
@@ -311,15 +334,17 @@
 			+ '<th>' + esc(t('When…')) + '</th><th>' + esc(t('Then…')) + '</th><th></th></tr></thead><tbody>';
 
 		state.rules.forEach((r) => {
+			const when = ruleTriggerSummary(r);
+			const actions = ruleActionSummary(r);
 			html += '<tr data-id="' + r.id + '">'
 				+ '<td><input type="checkbox" class="df-toggle" ' + (r.enabled ? 'checked' : '') + ' title="' + esc(t('Enabled/disabled')) + '"></td>'
 				+ '<td class="df-title-cell">' + esc(r.title)
 				+ (r.creator && !isAdmin ? '' : ('<div class="df-sub">' + esc(t('owner: %owner', { owner: r.creator })) + '</div>'))
 				+ '</td>'
-				+ '<td>' + esc(boardTitle(r.boardId)) + '</td>'
-				+ '<td>' + esc(ruleTriggerSummary(r)) + '</td>'
+				+ '<td' + titleFor(boardTitle(r.boardId)) + '>' + esc(clamp(boardTitle(r.boardId), 40)) + '</td>'
+				+ '<td' + titleFor(when) + '>' + esc(clamp(when, 100)) + '</td>'
 				+ '<td><ul class="df-actions-list">'
-				+ ruleActionSummary(r).map((x) => '<li>' + esc(x) + '</li>').join('')
+				+ actions.map((x) => '<li' + titleFor(x) + '>' + esc(clamp(x, 80)) + '</li>').join('')
 				+ '</ul></td>'
 				+ '<td class="df-row-actions">'
 				+ '<button class="button primary df-btn-edit">' + esc(t('Edit')) + '</button> '
@@ -882,7 +907,7 @@
 						+ '<td><span class="df-badge df-badge-' + esc(run.status) + '">' + esc(statusLabel(run.status)) + '</span></td>'
 						+ '<td>#' + run.cardId + '</td>'
 						+ '<td>' + esc(run.actor || '-') + '</td>'
-						+ '<td>' + esc(run.message) + '</td></tr>';
+						+ '<td' + titleFor(run.message) + '>' + esc(clamp(run.message, 120)) + '</td></tr>';
 				});
 				html += '</tbody></table>' + closeBtn;
 				dlg.innerHTML = html;

@@ -185,6 +185,15 @@
 		"Only administrators can change the instance settings": "Kurulum ayarlarını yalnızca yöneticiler değiştirebilir",
 		"The check interval must be between 10 minutes and 30 days": "Kontrol aralığı 10 dakika ile 30 gün arasında olmalı",
 		"The history limit must be between 10 and 10000": "Geçmiş sınırı 10 ile 10000 arasında olmalı",
-		"Deck Flows": "Deck Flows"
+		"Deck Flows": "Deck Flows",
+		"%daysd %dir %field (%state)": "%days gün %dir %field (%state)",
+		"done date": "tamamlanma tarihi",
+		"due date": "son tarih",
+		"start date": "başlangıç tarihi",
+		"creation": "oluşturma",
+		"last update": "son güncelleme",
+		"any state": "herhangi durum",
+		"done only": "yalnızca tamamlanmış",
+		"pending only": "yalnızca bekleyen"
 	}
 }
