@@ -5,8 +5,11 @@
 # Usage:
 #   bash deploy-deckflows.sh                 # install/update from branch "develop"
 #   bash deploy-deckflows.sh -b main         # install/update from branch "main"
-#   bash deploy-deckflows.sh -r              # also restart the container (opcache)
+#   bash deploy-deckflows.sh -n              # do NOT restart the container after deploying
 #   CONTAINER=my-nc bash deploy-deckflows.sh # target a different container
+#
+# The container is restarted at the end by default so that PHP opcache cannot
+# serve stale code after an update (pass -n to skip).
 #
 # Requirements on the server: docker, wget, unzip. Run as a user allowed to run docker.
 
@@ -18,12 +21,12 @@ APP="deckflows"
 REPO="${REPO:-https://github.com/headersalreadysent/nextcloud-deck-flows}"
 NC_UID="${NC_UID:-33}"   # www-data uid inside the AIO image
 
-RESTART=0
-while getopts "b:c:rh" opt; do
+RESTART=1
+while getopts "b:c:nh" opt; do
   case "$opt" in
     b) BRANCH="$OPTARG" ;;
     c) CONTAINER="$OPTARG" ;;
-    r) RESTART=1 ;;
+    n) RESTART=0 ;;
     h) grep '^#' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) exit 2 ;;
   esac
@@ -68,8 +71,16 @@ docker exec --user www-data "$CONTAINER" php occ app:disable "$APP" >/dev/null 2
 docker exec --user www-data "$CONTAINER" php occ app:enable  "$APP" >/dev/null 2>&1 \
   || echo "   (enable failed - run 'occ app:enable $APP' manually and check logs)"
 
+echo ">> Verifying files landed in the container..."
+IN_VERSION="$(docker exec "$CONTAINER" sed -n 's:.*<version>\(.*\)</version>.*:\1:p' "/var/www/html/custom_apps/$APP/appinfo/info.xml" 2>/dev/null | head -n1)"
+if [ "$IN_VERSION" = "$VERSION" ]; then
+  echo "   OK: container has v$IN_VERSION"
+else
+  echo "   !! container reports '${IN_VERSION:-none}', expected v$VERSION - copy failed?"
+fi
+
 if [ "$RESTART" -eq 1 ]; then
-  echo ">> Restarting $CONTAINER..."
+  echo ">> Restarting $CONTAINER (clears PHP opcache)..."
   docker restart "$CONTAINER" >/dev/null
 fi
 

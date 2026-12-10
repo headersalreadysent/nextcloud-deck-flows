@@ -67,6 +67,7 @@
 	vertical-align: top;
 	overflow-wrap: anywhere;
 	word-break: break-word;
+	box-sizing: border-box;
 }
 
 .df-table th {
@@ -77,8 +78,9 @@
 }
 
 /* Rule list: fixed layout so the long WHEN/THEN summaries wrap inside the
-   table instead of pushing it past the viewport; compact columns keep their
-   natural size, the remaining width is split by WHEN (2) and THEN (1.5). */
+   table instead of pushing it past the viewport. Only the compact columns
+   carry fixed sizes; WHEN and THEN have no width, so they split whatever
+   is left over at any viewport width and never overflow the page. */
 .df-rules-table {
 	table-layout: fixed;
 	width: calc(100% - 30px);
@@ -88,12 +90,10 @@
 	white-space: normal;
 }
 
-.df-rules-table th:nth-child(1) { width: 60px; }
-.df-rules-table th:nth-child(2) { width: 16%; }
-.df-rules-table th:nth-child(3) { width: 12%; }
-.df-rules-table th:nth-child(4) { width: 32%; }
-.df-rules-table th:nth-child(5) { width: 24%; }
-.df-rules-table th:nth-child(6) { width: 260px; }
+.df-rules-table th:nth-child(1) { width: 56px; }
+.df-rules-table th:nth-child(2) { width: 18%; }
+.df-rules-table th:nth-child(3) { width: 13%; }
+.df-rules-table th:nth-child(6) { width: 250px; }
 
 /* Run history inside the dialog: the result message wraps instead of
    stretching the dialog table */
@@ -102,8 +102,8 @@
 	width: calc(100% - 30px);
 }
 
-.df-runs-table th:nth-child(1) { width: 24%; }
-.df-runs-table th:nth-child(2) { width: 12%; }
+.df-runs-table th:nth-child(1) { width: 22%; }
+.df-runs-table th:nth-child(2) { width: 14%; }
 .df-runs-table th:nth-child(3) { width: 8%; }
 .df-runs-table th:nth-child(4) { width: 14%; }
 
@@ -418,6 +418,11 @@
 	.df-columns {
 		grid-template-columns: 1fr;
 	}
+
+	/* give the flexible text columns room; the action buttons wrap to
+	   multiple lines instead of forcing horizontal overflow */
+	.df-rules-table th:nth-child(6) { width: 96px; }
+	.df-row-actions { white-space: normal; }
 }
 
 @media (max-width: 768px) {
