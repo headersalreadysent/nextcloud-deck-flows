@@ -1,11 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
-	<!-- Nextcloud recolors header icons per theme; ship a solid black silhouette -->
-	<g fill="#000">
+	<!-- The Nextcloud server applies the CSS filter "background-image-invert-if-bright"
+	     (i.e. invert) to header icons on bright themes. Like all core app icons this
+	     must ship as a solid WHITE silhouette: bright themes invert it to black,
+	     dark themes keep it white. Any other color gets distorted by the invert. -->
+	<g fill="#fff">
 		<rect x="1.5" y="3" width="8" height="5.5" rx="1.2"/>
 		<rect x="1.5" y="15.5" width="8" height="5.5" rx="1.2"/>
 		<rect x="15" y="9.25" width="8" height="5.5" rx="1.2"/>
 	</g>
-	<g fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+	<g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 		<path d="M9.5 5.75H12.25v12.5H9.5"/>
 		<path d="M12.25 12H15"/>
 	</g>
