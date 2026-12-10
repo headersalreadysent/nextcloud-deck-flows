@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace OCA\DeckFlows\Settings;
 
 use OCA\DeckFlows\AppInfo\Application;
-use OCP\AppFramework\Http\Template;
+use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IConfig;
 use OCP\IGroupManager;
 use OCP\IRequest;
@@ -37,7 +37,7 @@ class Personal implements ISettings {
 		return 'deckflows';
 	}
 
-	public function getForm(): Template {
+	public function getForm(): TemplateResponse {
 		Util::addScript(Application::APP_ID, 'deckflows-settings');
 		Util::addStyle(Application::APP_ID, 'settings');
 		// so OC.L10N.translate() works in deckflows-settings.js
@@ -46,14 +46,17 @@ class Personal implements ISettings {
 		$user = $this->userSession->getUser();
 		$uid = $user?->getUID() ?? '';
 
-		$template = new Template(Application::APP_ID, 'settings');
-		$template->setParams([
-			'hideNav' => $uid !== '' && $this->config->getUserValue($uid, Application::APP_ID, 'hide_nav', 'no') === 'yes',
-			'isAdmin' => $uid !== '' && $this->groupManager->isAdmin($uid),
-			'interval' => (int)$this->config->getAppValue(Application::APP_ID, 'check_interval_minutes', '60'),
-			'history' => (int)$this->config->getAppValue(Application::APP_ID, 'history_limit', '200'),
-			'appUrl' => $this->urlGenerator->linkToRouteAbsolute(Application::APP_ID . '.page.index'),
-		]);
-		return $template;
+		return new TemplateResponse(
+			Application::APP_ID,
+			'settings',
+			[
+				'hideNav' => $uid !== '' && $this->config->getUserValue($uid, Application::APP_ID, 'hide_nav', 'no') === 'yes',
+				'isAdmin' => $uid !== '' && $this->groupManager->isAdmin($uid),
+				'interval' => (int)$this->config->getAppValue(Application::APP_ID, 'check_interval_minutes', '60'),
+				'history' => (int)$this->config->getAppValue(Application::APP_ID, 'history_limit', '200'),
+				'appUrl' => $this->urlGenerator->linkToRouteAbsolute(Application::APP_ID . '.page.index'),
+			],
+			TemplateResponse::RENDER_AS_BLANK,
+		);
 	}
 }
