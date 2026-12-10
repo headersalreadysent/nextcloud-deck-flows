@@ -454,7 +454,7 @@
 		html += '<label class="df-field"><span>' + esc(t('Source board')) + '</span>'
 			+ '<select id="df-f-board">' + boardOptions + '</select></label>';
 
-		html += '<div class="df-section"><h3>' + esc(t('WHEN…')) + '</h3>'
+		html += '<div class="df-columns"><div class="df-section"><h3>' + esc(t('WHEN…')) + '</h3>'
 			+ '<label class="df-field"><span>' + esc(t('Trigger')) + '</span><select id="df-f-trigger">' + triggerOptions + '</select></label>';
 
 		if (d.triggerType === 'time_elapsed') {
@@ -508,7 +508,7 @@
 			+ '</div>';
 
 		html += '</div><div class="df-section"><h3>' + esc(t('THEN…')) + '</h3><div id="df-actions"></div>'
-			+ '<button type="button" class="button" id="df-add-action">' + esc(t('+ Add action')) + '</button></div>';
+			+ '<button type="button" class="button" id="df-add-action">' + esc(t('+ Add action')) + '</button></div></div>';
 
 		html += '<label class="df-chip"><input type="checkbox" id="df-f-enabled" ' + (d.enabled ? 'checked' : '') + '> ' + esc(t('Rule enabled')) + '</label>';
 

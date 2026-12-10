@@ -112,12 +112,13 @@
 	color: var(--color-main-text);
 	border: 1px solid var(--color-border);
 	border-radius: var(--border-radius-large);
-	padding: 24px 28px;
+	padding: 26px 30px;
 	min-width: 640px;
-	max-width: 80vw;
+	width: min(1020px, 92vw);
+	max-width: 92vw;
 	max-height: 85vh;
 	overflow-y: auto;
-	box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25), 0 16px 40px rgba(0, 0, 0, 0.35);
 }
 
 .df-dialog::backdrop {
@@ -135,21 +136,48 @@
 }
 
 .df-dialog h2 {
-	margin: 0 0 14px;
+	margin: 0 0 18px;
+	font-size: 21px;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+}
+
+/* Rule builder: WHEN and THEN side by side on wide screens */
+.df-columns {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 18px;
+	align-items: start;
+	margin: 16px 0;
 }
 
 .df-section {
+	background: var(--color-background-dark);
 	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius);
-	padding: 10px 14px;
-	margin: 12px 0;
+	border-radius: var(--border-radius-large);
+	padding: 16px 18px;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 20px rgba(0, 0, 0, 0.05);
 }
 
 .df-section h3 {
-	margin: 4px 0 10px;
-	font-size: 12px;
-	letter-spacing: 1px;
-	color: var(--color-text-maxcontrast);
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 14px;
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: 0.07em;
+	text-transform: uppercase;
+	color: var(--color-main-text);
+}
+
+.df-section h3::before {
+	content: '';
+	width: 9px;
+	height: 9px;
+	border-radius: 3px;
+	background: var(--color-primary-element);
+	flex: none;
 }
 
 .df-field {
@@ -160,6 +188,7 @@
 .df-field > span {
 	display: block;
 	font-size: 12px;
+	font-weight: 600;
 	color: var(--color-text-maxcontrast);
 	margin-bottom: 4px;
 }
@@ -350,6 +379,12 @@
 .df-toast-error {
 	background: var(--color-error-bg, #c0392b);
 	color: #fff;
+}
+
+@media (max-width: 900px) {
+	.df-columns {
+		grid-template-columns: 1fr;
+	}
 }
 
 @media (max-width: 768px) {
