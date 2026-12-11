@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+	<!-- Settings sidebar icons are NOT inverted by Nextcloud, unlike header
+	     icons. Use the dark silhouette here so it matches the other sections;
+	     img/route.svg stays white for the inverted top menu. -->
+	<g fill="#000">
+		<rect x="1.5" y="3" width="8" height="5.5" rx="1.2"/>
+		<rect x="1.5" y="15.5" width="8" height="5.5" rx="1.2"/>
+		<rect x="15" y="9.25" width="8" height="5.5" rx="1.2"/>
+	</g>
+	<g fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+		<path d="M9.5 5.75H12.25v12.5H9.5"/>
+		<path d="M12.25 12H15"/>
+	</g>
+</svg>

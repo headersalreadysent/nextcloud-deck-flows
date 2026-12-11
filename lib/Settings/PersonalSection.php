@@ -32,6 +32,6 @@ class PersonalSection implements IIconSection {
 	}
 
 	public function getIcon(): string {
-		return $this->urlGenerator->imagePath('deckflows', 'route-app.svg');
+		return $this->urlGenerator->imagePath('deckflows', 'route-settings.svg');
 	}
 }
