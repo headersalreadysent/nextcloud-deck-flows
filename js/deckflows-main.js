@@ -341,6 +341,7 @@
 				+ '<td><input type="checkbox" class="df-toggle" ' + (r.enabled ? 'checked' : '') + ' title="' + esc(t('Enabled/disabled')) + '"></td>'
 				+ '<td class="df-title-cell">' + esc(r.title)
 				+ (r.creator && !isAdmin ? '' : ('<div class="df-sub">' + esc(t('owner: %owner', { owner: r.creator })) + '</div>'))
+				+ '<button class="button df-btn-runall" title="' + esc(t('Apply this rule to all existing cards now')) + '">' + esc(t('Run on all')) + '</button>'
 				+ '</td>'
 				+ '<td' + titleFor(boardTitle(r.boardId)) + '>' + esc(clamp(boardTitle(r.boardId), 40)) + '</td>'
 				+ '<td' + titleFor(when) + '>' + esc(clamp(when, 100)) + '</td>'
@@ -348,7 +349,6 @@
 				+ actions.map((x) => '<li' + titleFor(x) + '>' + esc(clamp(x, 80)) + '</li>').join('')
 				+ '</ul></td>'
 				+ '<td class="df-row-actions">'
-				+ '<button class="button df-btn-runall" title="' + esc(t('Apply this rule to all existing cards now')) + '">' + esc(t('Run on all')) + '</button> '
 				+ '<button class="button primary df-btn-edit">' + esc(t('Edit')) + '</button> '
 				+ '<button class="button df-btn-history">' + esc(t('History')) + '</button> '
 				+ '<button class="button danger df-btn-delete">' + esc(t('Delete')) + '</button>'
