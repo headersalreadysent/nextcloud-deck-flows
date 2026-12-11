@@ -355,6 +355,12 @@
 				+ '</td></tr>';
 		});
 		html += '</tbody></table>';
+		html += '<div class="df-about">'
+			+ '<span class="df-about-mark">⚡</span>'
+			+ '<div><strong>' + esc(t('Deck Flows')) + '</strong> — '
+			+ esc(t('Deck, but with a little less clicking.')) + '<br>'
+			+ '<small>' + esc(t('Rules run when cards change, and time rules check on their own. Sit back, the cards will find their way.')) + '</small>'
+			+ '</div></div>';
 		wrap.innerHTML = html;
 
 		wrap.querySelectorAll('tr[data-id]').forEach((tr) => {

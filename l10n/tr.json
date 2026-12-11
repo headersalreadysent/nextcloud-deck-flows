@@ -214,6 +214,8 @@
 		"Labels: %s": "Etiketler: %s",
 		"Description: %s": "Açıklama: %s",
 		"Open the card": "Kartı aç",
-		"This email was sent automatically by Deck Flows.": "Bu e-posta Deck Flows tarafından otomatik gönderilmiştir."
+		"This email was sent automatically by Deck Flows.": "Bu e-posta Deck Flows tarafından otomatik gönderilmiştir.",
+		"Deck, but with a little less clicking.": "Deck, biraz daha az tıklamayla.",
+		"Rules run when cards change, and time rules check on their own. Sit back, the cards will find their way.": "Kurallar kartlar değiştiğinde çalışır, zaman kuralları da kendi kendini kontrol eder. Arkana yaslan, kartlar yolunu bulur."
 	}
 }
