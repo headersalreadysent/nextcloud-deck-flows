@@ -140,8 +140,11 @@ class TimeRuleService {
 			->andWhere($qb->expr()->eq('c.deleted_at', $qb->createNamedParameter(0, IQueryBuilder::PARAM_INT)))
 			->orderBy('c.lastmodified')
 			->addOrderBy('c.id');
-		/** @var \OCA\Deck\Db\Card[] */
-		return $this->cardMapper->findEntities($qb);
+		$rows = $qb->executeQuery()->fetchAll();
+		return array_map(
+			static fn (array $row): \OCA\Deck\Db\Card => \OCA\Deck\Db\Card::fromRow($row),
+			$rows,
+		);
 	}
 
 	/**
