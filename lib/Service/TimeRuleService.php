@@ -10,6 +10,8 @@ use OCA\DeckFlows\Db\Rule;
 use OCA\DeckFlows\Db\RuleMapper;
 use OCA\DeckFlows\Db\RuleRunMapper;
 use OCA\DeckFlows\RuleDefinition;
+use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -25,6 +27,7 @@ class TimeRuleService {
 		private RuleExecutor $executor,
 		private CardMapper $cardMapper,
 		private StackMapper $stackMapper,
+		private IDBConnection $db,
 		private LoggerInterface $logger,
 	) {
 	}
@@ -115,9 +118,30 @@ class TimeRuleService {
 				$cards = array_merge($cards, $this->cardMapper->findAllArchived((int)$stack->getId()));
 			}
 		} else {
-			$cards = $this->cardMapper->findAllByBoardId($boardId);
+			$cards = $this->activeCards($boardId);
 		}
 		return $cards;
+	}
+
+	/**
+	 * Deck's CardMapper::findAllByBoardId() joins deck_boards and compares an
+	 * unqualified "archived" column, which is ambiguous on PostgreSQL. Use a
+	 * properly qualified query and hydrate it through Deck's mapper instead.
+	 *
+	 * @return \OCA\Deck\Db\Card[]
+	 */
+	private function activeCards(int $boardId): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('c.*')
+			->from('deck_cards', 'c')
+			->innerJoin('c', 'deck_stacks', 's', $qb->expr()->eq('s.id', 'c.stack_id'))
+			->where($qb->expr()->eq('s.board_id', $qb->createNamedParameter($boardId, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('c.archived', $qb->createNamedParameter(false, IQueryBuilder::PARAM_BOOL)))
+			->andWhere($qb->expr()->eq('c.deleted_at', $qb->createNamedParameter(0, IQueryBuilder::PARAM_INT)))
+			->orderBy('c.lastmodified')
+			->addOrderBy('c.id');
+		/** @var \OCA\Deck\Db\Card[] */
+		return $this->cardMapper->findEntities($qb);
 	}
 
 	/**

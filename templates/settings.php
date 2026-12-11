@@ -33,9 +33,9 @@
 					<option value="<?php p((string)$minutes); ?>" <?php p((int)$_['interval'] === $minutes ? 'selected' : ''); ?>>
 						<?php
 						if ($minutes < 60) {
-							p($l->t('%n minutes', ['n' => $minutes]));
+							p($l->t('%count minutes', ['count' => $minutes]));
 						} elseif ($minutes < 1440) {
-							p($l->t('%n hours', ['n' => intdiv($minutes, 60)]));
+							p($l->t('%count hours', ['count' => intdiv($minutes, 60)]));
 						} else {
 							p($l->t('Once a day'));
 						}

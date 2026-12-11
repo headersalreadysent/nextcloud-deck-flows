@@ -173,8 +173,6 @@
 		"Open the rule manager": "Kural yöneticisini aç",
 		"Instance settings (administrators only)": "Kurulum ayarları (yalnızca yöneticiler)",
 		"Time-based rules check frequency": "Zaman bazlı kuralların kontrol sıklığı",
-		"%n minutes": "%n dakika",
-		"%n hours": "%n saat",
 		"Once a day": "Günde bir kez",
 		"How often the background job evaluates the time-based rules. Limited by the server cron interval (Nextcloud AIO: 5 minutes).": "Arka plan görevinin zaman bazlı kuralları ne sıklıkla değerlendireceği. Sunucu cron aralığıyla sınırlıdır (Nextcloud AIO: 5 dakika).",
 		"History entries kept per rule": "Kural başına tutulacak geçmiş kaydı sayısı",
@@ -195,6 +193,8 @@
 		"done only": "yalnızca tamamlanmış",
 		"pending only": "yalnızca bekleyen",
 		"Hide the icon for my account": "Simgeyi yalnızca hesabımda gizle",
-		"The check interval must be between 5 minutes and 30 days": "Kontrol aralığı 5 dakika ile 30 gün arasında olmalı"
+		"The check interval must be between 5 minutes and 30 days": "Kontrol aralığı 5 dakika ile 30 gün arasında olmalı",
+		"%count minutes": "%count dakika",
+		"%count hours": "%count saat"
 	}
 }
