@@ -60,7 +60,7 @@ class RuleExecutor {
 			// Run the actions with the permissions of the user who created the rule
 			$ownerId = (string)$rule->getCreator();
 			if (!$this->userManager->userExists($ownerId)) {
-				$this->runMapper->log((int)$rule->getId(), $cardId, $actor, 'skipped', $this->l->t('Rule creator not found: %user', ['user' => $ownerId]));
+				$this->runMapper->log((int)$rule->getId(), $cardId, $actor, 'skipped', $this->l->t('Rule creator not found: %s', ['user' => $ownerId]));
 				return;
 			}
 			$this->permissionService->setUserId($ownerId);
@@ -123,7 +123,7 @@ class RuleExecutor {
 				}
 				$stack = $this->stackMapper->find($stackId);
 				$this->cardService->reorder($cardId, $stackId, (int)$card->getOrder());
-				return $this->l->t('card moved to stack "%stack"', ['stack' => (string)$stack->getTitle()]);
+				return $this->l->t('card moved to stack "%s"', ['stack' => (string)$stack->getTitle()]);
 			}
 
 			case 'mark_done':
@@ -176,7 +176,7 @@ class RuleExecutor {
 					throw new \RuntimeException($this->l->t('user not selected'));
 				}
 				$this->assignmentService->assignUser($cardId, $userId);
-				return $this->l->t('assigned to %user', ['user' => $userId]);
+				return $this->l->t('assigned to %s', ['user' => $userId]);
 			}
 
 			case 'unassign_user': {
@@ -185,7 +185,7 @@ class RuleExecutor {
 					throw new \RuntimeException($this->l->t('user not selected'));
 				}
 				$this->assignmentService->unassignUser($cardId, $userId);
-				return $this->l->t('unassigned %user', ['user' => $userId]);
+				return $this->l->t('unassigned %s', ['user' => $userId]);
 			}
 
 			case 'notify': {
@@ -217,7 +217,7 @@ class RuleExecutor {
 						// The user may have disabled notifications
 					}
 				}
-				return $this->l->t('notification sent to %count user(s)', ['count' => $sent]);
+				return $this->l->t('notification sent to %s user(s)', ['count' => $sent]);
 			}
 
 			case 'send_email': {
@@ -228,7 +228,7 @@ class RuleExecutor {
 				$card = $this->cardMapper->find($cardId);
 				$boardId = $this->stackMapper->findBoardId((int)$card->getStackId()) ?? $cardBoardId;
 				$link = $this->getCardUrl($boardId, $cardId);
-				$subject = $this->l->t('Deck Flows: rule "%rule" matched the card "%card"', [
+				$subject = $this->l->t('Deck Flows: rule "%s" matched the card "%s"', [
 					'rule' => (string)$rule->getTitle(),
 					'card' => (string)$card->getTitle(),
 				]);
@@ -243,7 +243,7 @@ class RuleExecutor {
 						continue;
 					}
 					try {
-						$body = $this->l->t("The Deck Flows rule \"%rule\" matched the card \"%card\".\n\nOpen the card: %link", [
+						$body = $this->l->t("The Deck Flows rule \"%s\" matched the card \"%s\".\n\nOpen the card: %s", [
 							'rule' => (string)$rule->getTitle(),
 							'card' => (string)$card->getTitle(),
 							'link' => $link,
@@ -259,15 +259,15 @@ class RuleExecutor {
 					}
 				}
 
-				$note = $this->l->t('email sent to %count user(s)', ['count' => $sent]);
+				$note = $this->l->t('email sent to %s user(s)', ['count' => $sent]);
 				if ($noAddress > 0) {
-					$note .= ' ' . $this->l->t('(%count user(s) have no email address)', ['count' => $noAddress]);
+					$note .= ' ' . $this->l->t('(%s user(s) have no email address)', ['count' => $noAddress]);
 				}
 				return $note;
 			}
 
 			default:
-				throw new \RuntimeException($this->l->t('unknown action type: %type', ['type' => $type]));
+				throw new \RuntimeException($this->l->t('unknown action type: %s', ['type' => $type]));
 		}
 	}
 

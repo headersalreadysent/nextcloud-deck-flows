@@ -42,7 +42,7 @@ class EvaluateTimeRulesJob extends TimedJob {
 		try {
 			$summary = $this->timeRuleService()->runAll();
 			if ($summary['actions'] > 0) {
-				$this->logger()->info('Deck Flows: time-based rules triggered %count execution(s)', ['count' => $summary['actions']]);
+				$this->logger()->info('Deck Flows: time-based rules triggered ' . $summary['actions'] . ' execution(s)');
 			}
 		} catch (\Throwable $e) {
 			$this->logger()->error('Deck Flows: time-based rule check failed: ' . $e->getMessage(), ['exception' => $e]);

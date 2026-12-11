@@ -254,7 +254,7 @@ class RuleService {
 			}
 			$type = (string)($action['type'] ?? '');
 			if (!in_array($type, RuleDefinition::actions(), true)) {
-				throw new RuleException($this->l->t('Unknown action type: %type', ['type' => $type]));
+				throw new RuleException($this->l->t('Unknown action type: %s', ['type' => $type]));
 			}
 
 			switch ($type) {
@@ -294,12 +294,12 @@ class RuleService {
 						throw new RuleException($this->l->t('User not selected'));
 					}
 					if (!$this->userManager->userExists($userId)) {
-						throw new RuleException($this->l->t('User not found: %user', ['user' => $userId]));
+						throw new RuleException($this->l->t('User not found: %s', ['user' => $userId]));
 					}
 					if ($boardId > 0) {
 						$boardUsers = $this->permissionService->findUsers($boardId, true);
 						if (!array_key_exists($userId, $boardUsers)) {
-							throw new RuleException($this->l->t('User is not a member of this board: %user', ['user' => $userId]));
+							throw new RuleException($this->l->t('User is not a member of this board: %s', ['user' => $userId]));
 						}
 					}
 					$result[] = ['type' => $type, 'userId' => $userId];
@@ -317,7 +317,7 @@ class RuleService {
 					}
 					foreach ($users as $user) {
 						if (!$this->userManager->userExists($user)) {
-							throw new RuleException($this->l->t('User not found: %user', ['user' => $user]));
+							throw new RuleException($this->l->t('User not found: %s', ['user' => $user]));
 						}
 					}
 					$result[] = ['type' => $type, 'users' => $users];
@@ -360,7 +360,7 @@ class RuleService {
 			throw new RuleException($this->l->t('Label not found'));
 		}
 		if ((int)$label->getBoardId() !== $boardId) {
-			throw new RuleException($this->l->t('Label does not belong to the source board: %label', ['label' => (string)$label->getTitle()]));
+			throw new RuleException($this->l->t('Label does not belong to the source board: %s', ['label' => (string)$label->getTitle()]));
 		}
 	}
 
@@ -371,7 +371,7 @@ class RuleService {
 		try {
 			$permissions = $this->permissionService->getPermissions($boardId, $userId);
 		} catch (\Throwable $e) {
-			throw new RuleException($this->l->t('Board not found or not accessible: %boardId', ['boardId' => $boardId]), 404);
+			throw new RuleException($this->l->t('Board not found or not accessible: %s', ['boardId' => $boardId]), 404);
 		}
 		if (($permissions[$permission] ?? false) !== true) {
 			throw new RuleException($errorMessage, 403);

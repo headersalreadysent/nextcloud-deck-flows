@@ -33,7 +33,7 @@ class Notifier implements INotifier {
 		$l = $this->l10nFactory->get(Application::APP_ID, $languageCode);
 		$params = $notification->getSubjectParameters();
 		$notification->setParsedSubject(
-			$l->t('Deck Flows: rule "%rule" applied — "%card"', [
+			$l->t('Deck Flows: rule "%s" applied — "%s"', [
 				'rule' => (string)($params['rule'] ?? ''),
 				'card' => (string)($params['card'] ?? ''),
 			])
