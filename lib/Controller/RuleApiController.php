@@ -6,6 +6,7 @@ namespace OCA\DeckFlows\Controller;
 
 use OCA\DeckFlows\AppInfo\Application;
 use OCA\DeckFlows\Db\RuleRunMapper;
+use OCA\DeckFlows\Service\BulkRunService;
 use OCA\DeckFlows\Service\RuleException;
 use OCA\DeckFlows\Service\RuleService;
 use OCP\AppFramework\Controller;
@@ -21,6 +22,7 @@ class RuleApiController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private RuleService $ruleService,
+		private BulkRunService $bulkRun,
 		private RuleRunMapper $runMapper,
 		private IUserSession $userSession,
 		private IGroupManager $groupManager,
@@ -73,6 +75,20 @@ class RuleApiController extends Controller {
 			return new DataResponse(['ok' => true]);
 		} catch (RuleException $e) {
 			return $this->fail($e);
+		}
+	}
+
+	#[NoAdminRequired]
+	public function runAll(int $id): DataResponse {
+		try {
+			[$uid, $isAdmin] = $this->currentUser();
+			$rule = $this->ruleService->getForUser($id, $uid, $isAdmin);
+			$result = $this->bulkRun->run($rule, $uid);
+			return new DataResponse($result);
+		} catch (RuleException $e) {
+			return $this->fail($e);
+		} catch (\Throwable $e) {
+			return new DataResponse(['message' => $e->getMessage()], 500);
 		}
 	}
 

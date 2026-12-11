@@ -199,6 +199,12 @@
 		"email sent to %s user(s)": "%s kullanıcıya e-posta gönderildi",
 		"(%s user(s) have no email address)": "(%s kullanıcının e-posta adresi yok)",
 		"Deck Flows: rule \"%s\" matched the card \"%s\"": "Deck Flows: \"%s\" kuralı \"%s\" kartıyla eşleşti",
-		"The Deck Flows rule \"%s\" matched the card \"%s\".\n\nOpen the card: %s": "Deck Flows \"%s\" kuralı \"%s\" kartıyla eşleşti.\n\nKartı aç: %s"
+		"The Deck Flows rule \"%s\" matched the card \"%s\".\n\nOpen the card: %s": "Deck Flows \"%s\" kuralı \"%s\" kartıyla eşleşti.\n\nKartı aç: %s",
+		"Run on all": "Tümüne çalıştır",
+		"Apply this rule to all existing cards now": "Bu kuralı mevcut tüm kartlara şimdi uygula",
+		"Apply this rule to all existing cards now? Cards that already ran will be skipped.": "Bu kural mevcut tüm kartlara şimdi uygulansın mı? Daha önce çalıştırılmış kartlar atlanacak.",
+		"Applied to %count card(s)": "%count kartta uygulandı",
+		"%count skipped": "%count atlandı",
+		"Only the first %count cards per board were checked": "Her boardda yalnızca ilk %count kart kontrol edildi"
 	}
 }

@@ -116,6 +116,11 @@ zamanını, son çalışma geçmişini ve SMTP ayarını tek ekranda gösterir.
 yazar: eşik tarihi henüz gelmedi mi, kartın ilgili tarihi boş mu, koşullar
 (etiket/liste/durum) uyuşmuyor mu, yoksa kural bu oluşum için zaten çalıştı mı.
 
+Kural listesindeki **Tümüne çalıştır** düğmesi kuralı mevcut kartlara da
+uygular (yeni kuralı yazdıktan sonra eski kartları da işlemek için). Daha
+önce başarıyla çalıştırılmış kartlar atlanır; her boardda en fazla 500 kart
+taranır. Zaman bazlı kurallarda arka plandaki zaman kuralı motoru kullanılır.
+
 > Zaman bazlı kurallar `EvaluateTimeRulesJob` arka plan göreviyle her saat
 > kontrol edilir; sunucunuzda cron'un çalışıyor olması gerekir
 > (Nextcloud AIO'da varsayılan olarak 5 dakikada bir çalışır).

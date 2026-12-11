@@ -145,6 +145,7 @@
 		createRule: (d) => apiFetch(url('/api/v1/rules'), { method: 'POST', body: d }),
 		updateRule: (id, d) => apiFetch(url('/api/v1/rules/' + id), { method: 'PUT', body: d }),
 		deleteRule: (id) => apiFetch(url('/api/v1/rules/' + id), { method: 'DELETE' }),
+		runAll: (id) => apiFetch(url('/api/v1/rules/' + id + '/run-all'), { method: 'POST' }),
 		runs: (ruleId) => apiFetch(url('/api/v1/runs?ruleId=' + ruleId + '&limit=50')),
 		deckBoards: () => apiFetch(deckUrl('/boards')),
 		deckStacks: (boardId) => apiFetch(deckUrl('/boards/' + boardId + '/stacks')),
@@ -347,6 +348,7 @@
 				+ actions.map((x) => '<li' + titleFor(x) + '>' + esc(clamp(x, 80)) + '</li>').join('')
 				+ '</ul></td>'
 				+ '<td class="df-row-actions">'
+				+ '<button class="button df-btn-runall" title="' + esc(t('Apply this rule to all existing cards now')) + '">' + esc(t('Run on all')) + '</button> '
 				+ '<button class="button primary df-btn-edit">' + esc(t('Edit')) + '</button> '
 				+ '<button class="button df-btn-history">' + esc(t('History')) + '</button> '
 				+ '<button class="button danger df-btn-delete">' + esc(t('Delete')) + '</button>'
@@ -369,6 +371,23 @@
 				}
 			});
 			tr.querySelector('.df-btn-edit').addEventListener('click', () => openBuilder(rule));
+			tr.querySelector('.df-btn-runall').addEventListener('click', async (ev) => {
+				if (!confirm(t('Apply this rule to all existing cards now? Cards that already ran will be skipped.'))) {
+					return;
+				}
+				ev.target.disabled = true;
+				try {
+					const res = await api.runAll(id);
+					let msg = t('Applied to %count card(s)', { count: res.applied });
+					if (res.skipped) { msg += ' · ' + t('%count skipped', { count: res.skipped }); }
+					if (res.truncated) { msg += ' · ' + t('Only the first %count cards per board were checked', { count: 500 }); }
+					toast(msg);
+				} catch (e) {
+					errToast(e);
+				} finally {
+					ev.target.disabled = false;
+				}
+			});
 			tr.querySelector('.df-btn-history').addEventListener('click', () => openHistory(rule));
 			tr.querySelector('.df-btn-delete').addEventListener('click', async () => {
 				if (!confirm(t('Delete the rule "%name"?', { name: rule.title }))) {
