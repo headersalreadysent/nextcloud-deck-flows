@@ -10,8 +10,6 @@ use OCA\DeckFlows\Db\Rule;
 use OCA\DeckFlows\Db\RuleMapper;
 use OCA\DeckFlows\Db\RuleRunMapper;
 use OCA\DeckFlows\RuleDefinition;
-use OCP\DB\QueryBuilder\IQueryBuilder;
-use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -27,7 +25,6 @@ class TimeRuleService {
 		private RuleExecutor $executor,
 		private CardMapper $cardMapper,
 		private StackMapper $stackMapper,
-		private IDBConnection $db,
 		private LoggerInterface $logger,
 	) {
 	}
@@ -125,34 +122,18 @@ class TimeRuleService {
 
 	/**
 	 * Deck's CardMapper::findAllByBoardId() joins deck_boards and compares an
-	 * unqualified "archived" column (ambiguous on PostgreSQL), and its order
-	 * by "lastmodified" does not match the real "last_modified" column. Get
-	 * the stack ids first and query the single deck_cards table instead.
+	 * unqualified "archived" column (ambiguous on PostgreSQL). Use Deck's own
+	 * single-stack lookup instead: no joins, no raw column names, and Deck
+	 * hydrates the Card entities itself.
 	 *
 	 * @return \OCA\Deck\Db\Card[]
 	 */
 	private function activeCards(int $boardId): array {
-		$stackIds = array_map(
-			static fn ($stack): int => (int)$stack->getId(),
-			$this->stackMapper->findAll($boardId),
-		);
-		if ($stackIds === []) {
-			return [];
+		$cards = [];
+		foreach ($this->stackMapper->findAll($boardId) as $stack) {
+			$cards = array_merge($cards, $this->cardMapper->findAllByStack((int)$stack->getId()));
 		}
-
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from('deck_cards')
-			->where($qb->expr()->in('stack_id', $qb->createNamedParameter($stackIds, IQueryBuilder::PARAM_INT_ARRAY)))
-			->andWhere($qb->expr()->eq('archived', $qb->createNamedParameter(false, IQueryBuilder::PARAM_BOOL)))
-			->andWhere($qb->expr()->eq('deleted_at', $qb->createNamedParameter(0, IQueryBuilder::PARAM_INT)))
-			->orderBy('last_modified')
-			->addOrderBy('id');
-		$rows = $qb->executeQuery()->fetchAll();
-		return array_map(
-			static fn (array $row): \OCA\Deck\Db\Card => \OCA\Deck\Db\Card::fromRow($row),
-			$rows,
-		);
+		return $cards;
 	}
 
 	/**
