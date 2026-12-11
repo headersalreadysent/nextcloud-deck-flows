@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace OCA\DeckFlows\Service;
 
+use OCA\Deck\Db\BoardMapper;
 use OCA\Deck\Db\CardMapper;
+use OCA\Deck\Db\LabelMapper;
 use OCA\Deck\Db\StackMapper;
 use OCA\Deck\Service\AssignmentService;
 use OCA\Deck\Service\CardService;
@@ -30,6 +32,8 @@ class RuleExecutor {
 		private AssignmentService $assignmentService,
 		private CardMapper $cardMapper,
 		private StackMapper $stackMapper,
+		private BoardMapper $boardMapper,
+		private LabelMapper $labelMapper,
 		private RuleRunMapper $runMapper,
 		private IUserManager $userManager,
 		private INotificationManager $notificationManager,
@@ -228,10 +232,52 @@ class RuleExecutor {
 				$card = $this->cardMapper->find($cardId);
 				$boardId = $this->stackMapper->findBoardId((int)$card->getStackId()) ?? $cardBoardId;
 				$link = $this->getCardUrl($boardId, $cardId);
-				$subject = $this->l->t('Deck Flows: rule "%s" matched the card "%s"', [
-					'rule' => (string)$rule->getTitle(),
-					'card' => (string)$card->getTitle(),
-				]);
+				$ruleTitle = (string)$rule->getTitle();
+				$cardTitle = (string)$card->getTitle();
+				$subject = $this->l->t('Deck Flows: rule "%s" matched the card "%s"', [$ruleTitle, $cardTitle]);
+
+				// Card details for the nicely formatted HTML mail
+				$details = [];
+				try {
+					$details[] = $this->l->t('Board: %s', [(string)$this->boardMapper->find($boardId)->getTitle()]);
+				} catch (\Throwable $e) {
+				}
+				try {
+					$details[] = $this->l->t('List: %s', [(string)$this->stackMapper->find((int)$card->getStackId())->getTitle()]);
+				} catch (\Throwable $e) {
+				}
+				$due = $card->getDuedate();
+				if ($due instanceof \DateTimeInterface) {
+					$details[] = $this->l->t('Due date: %s', [$due->format('Y-m-d H:i')]);
+				} elseif (is_string($due) && $due !== '') {
+					$details[] = $this->l->t('Due date: %s', [mb_substr($due, 0, 16)]);
+				}
+				$labelTitles = [];
+				foreach ($this->labelMapper->findAssignedLabelsForCard($cardId) as $label) {
+					$labelTitles[] = (string)$label->getTitle();
+				}
+				if ($labelTitles !== []) {
+					$details[] = $this->l->t('Labels: %s', [implode(', ', $labelTitles)]);
+				}
+				$description = trim((string)$card->getDescription());
+				if ($description !== '') {
+					$description = mb_substr($description, 0, 240);
+					if (mb_strlen((string)$card->getDescription()) > 240) {
+						$description .= '…';
+					}
+					$details[] = $this->l->t('Description: %s', [$description]);
+				}
+
+				$template = $this->mailer->createEMailTemplate('deckflows.ruleMatched');
+				$template->setSubject($subject);
+				$template->addHeader();
+				$template->addHeading($this->l->t('A Deck Flows rule matched your card'));
+				$template->addBodyText($this->l->t('The rule "%s" was applied to the card "%s".', [$ruleTitle, $cardTitle]));
+				foreach ($details as $detail) {
+					$template->addBodyText($detail);
+				}
+				$template->addBodyButton($this->l->t('Open the card'), $link);
+				$template->addFooter($this->l->t('This email was sent automatically by Deck Flows.'));
 
 				$sent = 0;
 				$noAddress = 0;
@@ -243,15 +289,11 @@ class RuleExecutor {
 						continue;
 					}
 					try {
-						$body = $this->l->t("The Deck Flows rule \"%s\" matched the card \"%s\".\n\nOpen the card: %s", [
-							'rule' => (string)$rule->getTitle(),
-							'card' => (string)$card->getTitle(),
-							'link' => $link,
-						]);
 						$message = $this->mailer->createMessage();
 						$message->setTo([$email => $user->getDisplayName()]);
 						$message->setSubject($subject);
-						$message->setPlainBody($body);
+						$message->setHtmlBody($template->renderHtml());
+						$message->setPlainBody($template->renderText());
 						$this->mailer->send($message);
 						$sent++;
 					} catch (\Throwable $e) {

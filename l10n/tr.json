@@ -205,6 +205,15 @@
 		"Apply this rule to all existing cards now? Cards that already ran will be skipped.": "Bu kural mevcut tüm kartlara şimdi uygulansın mı? Daha önce çalıştırılmış kartlar atlanacak.",
 		"Applied to %count card(s)": "%count kartta uygulandı",
 		"%count skipped": "%count atlandı",
-		"Only the first %count cards per board were checked": "Her boardda yalnızca ilk %count kart kontrol edildi"
+		"Only the first %count cards per board were checked": "Her boardda yalnızca ilk %count kart kontrol edildi",
+		"A Deck Flows rule matched your card": "Deck Flows kuralı kartınızla eşleşti",
+		"The rule \"%s\" was applied to the card \"%s\".": "\"%s\" kuralı \"%s\" kartına uygulandı.",
+		"Board: %s": "Board: %s",
+		"List: %s": "Liste: %s",
+		"Due date: %s": "Son tarih: %s",
+		"Labels: %s": "Etiketler: %s",
+		"Description: %s": "Açıklama: %s",
+		"Open the card": "Kartı aç",
+		"This email was sent automatically by Deck Flows.": "Bu e-posta Deck Flows tarafından otomatik gönderilmiştir."
 	}
 }
